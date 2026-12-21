@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"gameforge/internal/merge"
+	"romsmith/internal/merge"
 )
 
 // TestMergeLabel checks that the Switch tab's run button says what it does.

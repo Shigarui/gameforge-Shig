@@ -9,8 +9,8 @@
 
 // NAME and REPO are the app's name and GitHub repository, as in
 // internal/brand/brand.go; nothing else here names the app.
-const NAME = "GameForge";
-const REPO = "tschertel/gameforge";
+const NAME = "Romsmith";
+const REPO = "tschertel/romsmith";
 const PAGE = `https://github.com/${REPO}/releases/latest`;
 const GITHUB = `https://api.github.com/repos/${REPO}/releases/latest`;
 const AGENT = NAME.toLowerCase() + "-update-worker";

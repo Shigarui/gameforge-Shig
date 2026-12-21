@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/ciso"
-	"gameforge/internal/rvz"
-	"gameforge/internal/wbfs"
+	"romsmith/internal/chd"
+	"romsmith/internal/ciso"
+	"romsmith/internal/rvz"
+	"romsmith/internal/wbfs"
 )
 
 // Info is what a game disc says about itself.

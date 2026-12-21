@@ -10,7 +10,7 @@ import (
 	"io"
 	"strings"
 
-	"gameforge/internal/gameart"
+	"romsmith/internal/gameart"
 )
 
 // GameCube banners (opening.bnr) hold a 96×32 image in RGB5A3 format,

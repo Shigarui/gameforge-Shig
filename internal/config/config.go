@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 )
 
 // FileName is the name of the configuration file. It does not hold the

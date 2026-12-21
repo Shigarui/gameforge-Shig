@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/arcade"
+	"romsmith/internal/arcade"
 )
 
 // TestScanCollection: one row per title and console folder, the other

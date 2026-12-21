@@ -13,9 +13,9 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nsz"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nsz"
+	"romsmith/internal/nx"
 )
 
 // Options controls how the merged file is written.

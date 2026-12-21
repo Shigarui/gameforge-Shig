@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/config"
-	"gameforge/internal/i18n"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/chd"
+	"romsmith/internal/config"
+	"romsmith/internal/i18n"
+	"romsmith/internal/sevenzip"
 )
 
 // literalECM wraps data in an ECM file of literal records only.

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/nx"
+	"romsmith/internal/nx"
 )
 
 func TestCheck(t *testing.T) {

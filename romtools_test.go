@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/nointro"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/nointro"
+	"romsmith/internal/sevenzip"
 )
 
 // TestROMTools runs the write step of the .smd and copier header tools.

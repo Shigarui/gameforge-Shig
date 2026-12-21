@@ -1,6 +1,6 @@
 // Package titledb keeps a local copy of the public titledb game database
 // (github.com/blawar/titledb): the update versions of every game and the
-// names of games and DLCs. Only the fields gameforge uses are stored, in a
+// names of games and DLCs. Only the fields romsmith uses are stored, in a
 // small cache file; the network is used only when Download is called.
 package titledb
 
@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/cachefile"
-	"gameforge/internal/datfile"
+	"romsmith/internal/cachefile"
+	"romsmith/internal/datfile"
 )
 
 // FileName is the name of the cache file.

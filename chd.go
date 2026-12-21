@@ -11,12 +11,12 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/ciso"
-	"gameforge/internal/discinfo"
-	"gameforge/internal/i18n"
-	"gameforge/internal/playlist"
-	"gameforge/internal/xiso"
+	"romsmith/internal/chd"
+	"romsmith/internal/ciso"
+	"romsmith/internal/discinfo"
+	"romsmith/internal/i18n"
+	"romsmith/internal/playlist"
+	"romsmith/internal/xiso"
 )
 
 // isoTarget is what the Discs tab converts ISO images to: "" for CHD,

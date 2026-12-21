@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"gameforge/internal/nds"
+	"romsmith/internal/nds"
 )
 
 func TestSNES(t *testing.T) {

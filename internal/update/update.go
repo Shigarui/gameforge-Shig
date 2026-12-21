@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 )
 
 // CountURL is the project's server, which answers like GitHub and counts

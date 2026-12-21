@@ -19,8 +19,8 @@ import (
 	"io"
 	"sort"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nx"
 )
 
 // HeaderSize is the part of the NCA that is stored unchanged.

@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // NCA content types.

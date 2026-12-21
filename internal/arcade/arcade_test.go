@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/datfile"
+	"romsmith/internal/datfile"
 )
 
 // A small list in FBNeo's format: a BIOS, a parent with a file from the

@@ -1,7 +1,7 @@
 Third-party licenses
 ====================
 
-GameForge is MIT licensed (see LICENSE). The executables include the
+Romsmith is MIT licensed (see LICENSE). The executables include the
 following Go modules, under their own licenses, reproduced below.
 Tcl and Tk are embedded through modernc.org/libtcl9.0 and libtk9.0.
 

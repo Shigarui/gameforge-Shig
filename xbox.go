@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gameforge/internal/discinfo"
-	"gameforge/internal/gameart"
-	"gameforge/internal/xiso"
+	"romsmith/internal/discinfo"
+	"romsmith/internal/gameart"
+	"romsmith/internal/xiso"
 )
 
 // Xbox and Xbox 360 disc images in the Discs tab: a disc dump is rebuilt

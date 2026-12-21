@@ -1,16 +1,16 @@
 name: Bug report
-description: Something in GameForge does not work as it should.
+description: Something in Romsmith does not work as it should.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for reporting! Please do **not** attach keys (`prod.keys`, Wii keys), games or ROMs, and remove personal paths from the app's messages.
-        GameForge contains no games, and issues asking where to get them are closed.
+        Romsmith contains no games, and issues asking where to get them are closed.
   - type: input
     id: version
     attributes:
-      label: GameForge version
+      label: Romsmith version
       description: Shown in the About window.
       placeholder: "2.21.0"
     validations:
@@ -55,7 +55,7 @@ body:
     id: log
     attributes:
       label: Messages from the app
-      description: The lines in the message box at the bottom of the GameForge window (select them and press Ctrl+C). Remove personal paths.
+      description: The lines in the message box at the bottom of the Romsmith window (select them and press Ctrl+C). Remove personal paths.
       render: text
   - type: checkboxes
     id: checks

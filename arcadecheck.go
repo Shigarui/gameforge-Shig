@@ -12,11 +12,11 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/arcade"
-	"gameforge/internal/datfile"
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/arcade"
+	"romsmith/internal/datfile"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
+	"romsmith/internal/sevenzip"
 )
 
 // The ROMs tab checks arcade sets, the ZIPs and 7z files that emulators

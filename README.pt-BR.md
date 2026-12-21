@@ -1,10 +1,10 @@
-# GameForge
+# Romsmith
 
 [English](README.md)
 
 **Comprima, verifique e organize cópias de segurança dos jogos que você tem**: Nintendo Switch, consoles de disco e ROMs de cartucho, num app pequeno para Windows e Linux (macOS experimental). Não precisa instalar nada: é um arquivo só e não depende de outras ferramentas.
 
-[![Última versão](https://img.shields.io/github/v/release/tschertel/gameforge)](https://github.com/tschertel/gameforge/releases/latest)
+[![Última versão](https://img.shields.io/github/v/release/tschertel/romsmith)](https://github.com/tschertel/romsmith/releases/latest)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-apoiar-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tschertel)
 
@@ -65,13 +65,13 @@ Para PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox e outros:
 
 ## Download
 
-Baixe o arquivo do seu sistema em [Releases](https://github.com/tschertel/gameforge/releases/latest), descompacte e execute:
+Baixe o arquivo do seu sistema em [Releases](https://github.com/tschertel/romsmith/releases/latest), descompacte e execute:
 
 | Sistema | Arquivo |
 |---|---|
-| Windows (64 bits) | `gameforge-X.Y.Z-windows-amd64.zip` → `gameforge.exe` |
-| Linux (64 bits) | `gameforge-X.Y.Z-linux-amd64.tar.gz` → `./gameforge` |
-| macOS (experimental, não testado) | `gameforge-X.Y.Z-macos-arm64.tar.gz` (Apple Silicon) ou `-amd64` (Intel) |
+| Windows (64 bits) | `romsmith-X.Y.Z-windows-amd64.zip` → `romsmith.exe` |
+| Linux (64 bits) | `romsmith-X.Y.Z-linux-amd64.tar.gz` → `./romsmith` |
+| macOS (experimental, não testado) | `romsmith-X.Y.Z-macos-arm64.tar.gz` (Apple Silicon) ou `-amd64` (Intel) |
 
 Para jogos de Switch, coloque o seu `prod.keys` na pasta `keys`, ao lado do programa. Para discos de Wii, coloque lá também a chave comum do Wii. Imagens de disco e ROMs não precisam de chaves.
 
@@ -91,7 +91,7 @@ Para jogos de Switch, coloque o seu `prod.keys` na pasta `keys`, ao lado do prog
 
 ## Apoie
 
-O GameForge é gratuito e vai continuar gratuito. Se ele te poupou tempo ou espaço em disco e você quiser agradecer, pode me pagar um café:
+O Romsmith é gratuito e vai continuar gratuito. Se ele te poupou tempo ou espaço em disco e você quiser agradecer, pode me pagar um café:
 
 <a href="https://buymeacoffee.com/tschertel"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=tschertel&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me a Coffee" height="45"></a>
 

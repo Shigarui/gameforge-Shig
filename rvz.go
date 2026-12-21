@@ -14,10 +14,10 @@ import (
 	"github.com/klauspost/compress/zstd"
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/discinfo"
-	"gameforge/internal/i18n"
-	"gameforge/internal/rvz"
-	"gameforge/internal/wbfs"
+	"romsmith/internal/discinfo"
+	"romsmith/internal/i18n"
+	"romsmith/internal/rvz"
+	"romsmith/internal/wbfs"
 )
 
 // nintendoDisc reports whether a disc image is a GameCube or Wii disc.

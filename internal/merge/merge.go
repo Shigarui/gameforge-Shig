@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nx"
 )
 
 // Game groups all NSPs that belong to one base application. Every file is

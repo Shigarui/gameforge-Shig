@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/nx"
+	"romsmith/internal/nx"
 )
 
 type hfs0File struct {

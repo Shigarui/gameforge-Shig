@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"testing"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 )
 
 func TestNewer(t *testing.T) {

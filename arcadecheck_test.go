@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/arcade"
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
+	"romsmith/internal/arcade"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
 )
 
 // TestArcadeFolder reads sets from ZIPs, finds the BIOS set next to them

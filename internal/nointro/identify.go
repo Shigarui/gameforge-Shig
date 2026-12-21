@@ -7,8 +7,8 @@ import (
 	"io"
 	"strings"
 
-	"gameforge/internal/nds"
-	"gameforge/internal/romcheck"
+	"romsmith/internal/nds"
+	"romsmith/internal/romcheck"
 )
 
 // Fix turns a ROM as dumped by other tools into the data No-Intro

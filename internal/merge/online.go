@@ -3,7 +3,7 @@ package merge
 import (
 	"sort"
 
-	"gameforge/internal/titledb"
+	"romsmith/internal/titledb"
 )
 
 // OwnedDLCs returns the newest version of every DLC in the game's files,

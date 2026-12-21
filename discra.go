@@ -12,12 +12,12 @@ import (
 	"slices"
 	"strings"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/ciso"
-	"gameforge/internal/discinfo"
-	"gameforge/internal/i18n"
-	"gameforge/internal/retroach"
-	"gameforge/internal/rvz"
+	"romsmith/internal/chd"
+	"romsmith/internal/ciso"
+	"romsmith/internal/discinfo"
+	"romsmith/internal/i18n"
+	"romsmith/internal/retroach"
+	"romsmith/internal/rvz"
 )
 
 // gdHighDensity is where a GD-ROM's high-density area starts, and

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/config"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/config"
+	"romsmith/internal/sevenzip"
 )
 
 func TestSevenZipConverter(t *testing.T) {

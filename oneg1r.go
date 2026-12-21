@@ -11,8 +11,8 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
 )
 
 // One game, one ROM (1G1R): of the versions of a game (USA, Europe, Japan,

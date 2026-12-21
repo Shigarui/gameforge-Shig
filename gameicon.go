@@ -14,7 +14,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/merge"
+	"romsmith/internal/merge"
 )
 
 // Game rows show the check box and the game's icon side by side. A list row

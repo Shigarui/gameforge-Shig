@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // keyFirmware is the first firmware of each master key revision.

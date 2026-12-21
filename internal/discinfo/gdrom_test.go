@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"gameforge/internal/chd"
+	"romsmith/internal/chd"
 )
 
 // rawMode1 wraps 2048-byte sectors in raw Mode 1 sectors.

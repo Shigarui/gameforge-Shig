@@ -14,7 +14,7 @@ import (
 
 	"github.com/klauspost/compress/flate"
 
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/sevenzip"
 )
 
 // romZip says whether the ROMs tab writes ZIP archives instead of 7z: some

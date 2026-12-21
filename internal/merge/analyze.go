@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nx"
 )
 
 // Kind classifies the content of an NSP.

@@ -1,11 +1,9 @@
 # Build output
-gameforge
-gameforge.exe
+romsmith
+*.exe
 
 # Personal files written next to the program
-gameforge.json
-config.json
-nspmerge.json
+/*.json
 titledb.cache*
 *.tmp
 logs/

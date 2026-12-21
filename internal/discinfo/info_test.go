@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/chd"
+	"romsmith/internal/chd"
 )
 
 // isoTree builds an ISO 9660 image with files in the root and in one level

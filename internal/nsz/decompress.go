@@ -7,7 +7,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // Decompress writes the original NCA of the NCZ stored at [off, off+size)

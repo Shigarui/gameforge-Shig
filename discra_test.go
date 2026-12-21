@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"gameforge/internal/retroach"
+	"romsmith/internal/retroach"
 )
 
 // A Dreamcast CD whose data track starts at sector 11702 (after audio

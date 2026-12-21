@@ -1,6 +1,6 @@
 # Code of conduct
 
-GameForge is a small hobby project. Everyone who takes part in it, in issues, pull requests, discussions or anywhere else in this repository, is welcome, whatever their experience, background or identity.
+Romsmith is a small hobby project. Everyone who takes part in it, in issues, pull requests, discussions or anywhere else in this repository, is welcome, whatever their experience, background or identity.
 
 ## Expected
 
@@ -12,7 +12,7 @@ GameForge is a small hobby project. Everyone who takes part in it, in issues, pu
 
 - Insults, harassment, threats, and offensive remarks about anyone's identity or background.
 - Publishing someone's private information.
-- Requests for games, ROMs or keys, or links to them. GameForge is for backups of games you own.
+- Requests for games, ROMs or keys, or links to them. Romsmith is for backups of games you own.
 - Spam and repeated off-topic posts.
 
 ## Reporting

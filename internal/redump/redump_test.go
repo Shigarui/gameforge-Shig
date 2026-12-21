@@ -1,7 +1,7 @@
 package redump
 
 import (
-	"gameforge/internal/datfile"
+	"romsmith/internal/datfile"
 
 	"context"
 	"net/http"

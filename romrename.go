@@ -15,10 +15,10 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/datfile"
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/datfile"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
+	"romsmith/internal/sevenzip"
 )
 
 // romDB is the local copy of the No-Intro databases, loaded on first use,

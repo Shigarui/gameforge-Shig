@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/config"
+	"romsmith/internal/config"
 )
 
 // TestUpdateChoice reads the settings of the update check as the About

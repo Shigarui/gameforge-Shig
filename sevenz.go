@@ -17,11 +17,11 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/arcade"
-	"gameforge/internal/gameart"
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/arcade"
+	"romsmith/internal/gameart"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
+	"romsmith/internal/sevenzip"
 )
 
 // sideExts are files that live next to games but are not games: RetroArch

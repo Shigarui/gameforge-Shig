@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/merge"
-	"gameforge/internal/titledb"
+	"romsmith/internal/i18n"
+	"romsmith/internal/merge"
+	"romsmith/internal/titledb"
 )
 
 // bom is the byte order mark the CSV starts with.

@@ -8,12 +8,12 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/brand"
-	"gameforge/internal/update"
+	"romsmith/internal/brand"
+	"romsmith/internal/update"
 )
 
 // appVersion is the version of the app: 1.x was nspmerge (Switch only),
-// 2.0.0 the first GameForge, with the disc image tabs, 2.1.0 added LPC to
+// 2.0.0 added the disc image tabs, 2.1.0 added LPC to
 // the FLAC of CD audio in CHD, 2.2.0 the highest Zstandard level and a
 // block size option for RVZ, 2.2.1 moved the game database state from the
 // log to the Switch tab, 2.3.0 added renaming Switch files, 2.3.1 made the
@@ -128,13 +128,14 @@ import (
 // defaults and Unselect all buttons. 2.24.2 checks for a new version at
 // the first start of each day (week, month), not 24 hours after the last
 // check; the look for old lists follows the same days. 2.24.3 keeps the
-// settings in config.json (an older gameforge.json is renamed) and takes
+// settings in config.json (the older settings file is renamed) and takes
 // the app's name from one place, internal/brand. 2.24.4 names its temporary
 // files and folders without the app's name (and still removes the old
 // unpack folders). 2.25.0 compresses Nintendo 3DS images in the ROMs tab
 // and CIA files to Z3DS (.zcci, .zcxi, .z3dsx, .zcia), Azahar's format,
 // and decompresses them; the rows show each game's icon, code and title,
 // and Rename names them from No-Intro's 3DS lists by their product code.
+// The app is named Romsmith since 2.25.0.
 const appVersion = "2.25.0"
 
 // repoURL is the project's page, with the source code and the releases.

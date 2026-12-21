@@ -11,7 +11,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"gameforge/internal/rvz"
+	"romsmith/internal/rvz"
 )
 
 // gcWithBanner makes a GameCube disc whose root has opening.bnr, with a

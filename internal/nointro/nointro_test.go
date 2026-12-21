@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/datfile"
+	"romsmith/internal/datfile"
 )
 
 var (

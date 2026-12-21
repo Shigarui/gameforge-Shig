@@ -5,7 +5,7 @@ import (
 	"encoding/binary"
 	"io"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // A game card image (XCI) holds a root HFS0 partition table whose "secure"

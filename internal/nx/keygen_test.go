@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 func TestMissingKey(t *testing.T) {

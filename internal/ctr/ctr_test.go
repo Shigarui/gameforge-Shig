@@ -12,8 +12,8 @@ import (
 	"testing"
 	"unicode/utf16"
 
-	"gameforge/internal/gameart"
-	"gameforge/internal/z3ds"
+	"romsmith/internal/gameart"
+	"romsmith/internal/z3ds"
 )
 
 // smdh is an SMDH whose English long title is title, with a short one

@@ -6,8 +6,8 @@ import (
 	"io"
 	"path/filepath"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/romcheck"
+	"romsmith/internal/i18n"
+	"romsmith/internal/romcheck"
 )
 
 // maxCheckedROM is the largest ROM read whole for its checksum: cartridges

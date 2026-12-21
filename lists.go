@@ -7,7 +7,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/arcade"
+	"romsmith/internal/arcade"
 )
 
 // At startup, if the user agreed (asked once), and as often as the check

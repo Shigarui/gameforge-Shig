@@ -1,4 +1,4 @@
-// Command gameforge is a GUI tool for backing up games you own: it merges a
+// Command romsmith is a GUI tool for backing up games you own: it merges a
 // Nintendo Switch base game with its update and DLCs into one NSP/NSZ, and
 // converts disc images (CD/DVD to CHD, Xbox discs to XISO, GameCube and Wii
 // to RVZ, ISO to CSO/ZSO).
@@ -22,14 +22,14 @@ import (
 	. "modernc.org/tk9.0"
 	"modernc.org/tk9.0/extensions/eval"
 
-	"gameforge/internal/brand"
-	"gameforge/internal/chd"
-	"gameforge/internal/config"
-	"gameforge/internal/i18n"
-	"gameforge/internal/icon"
-	"gameforge/internal/merge"
-	"gameforge/internal/nx"
-	"gameforge/internal/titledb"
+	"romsmith/internal/brand"
+	"romsmith/internal/chd"
+	"romsmith/internal/config"
+	"romsmith/internal/i18n"
+	"romsmith/internal/icon"
+	"romsmith/internal/merge"
+	"romsmith/internal/nx"
+	"romsmith/internal/titledb"
 )
 
 var T = i18n.T

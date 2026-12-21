@@ -5,7 +5,7 @@ import (
 	"encoding/binary"
 	"strings"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // Content meta types found in a CNMT.

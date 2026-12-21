@@ -14,7 +14,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"gameforge/internal/nx"
+	"romsmith/internal/nx"
 )
 
 func ctrEncrypt(key []byte, upper [8]byte, gen *uint32, off int64, b []byte) {

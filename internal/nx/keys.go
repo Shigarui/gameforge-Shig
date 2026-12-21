@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // Keys holds the contents of a prod.keys file.

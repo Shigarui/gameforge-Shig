@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"gameforge/internal/config"
-	"gameforge/internal/i18n"
+	"romsmith/internal/config"
+	"romsmith/internal/i18n"
 )
 
 // TestDiscDelete checks that "delete the originals" in the Discs tab

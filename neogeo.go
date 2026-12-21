@@ -9,8 +9,8 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
 )
 
 // Neo Geo games as .neo files (one file per game, as the Geolith core and

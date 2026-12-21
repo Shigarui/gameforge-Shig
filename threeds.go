@@ -11,11 +11,11 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/brand"
-	"gameforge/internal/ctr"
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
-	"gameforge/internal/z3ds"
+	"romsmith/internal/brand"
+	"romsmith/internal/ctr"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
+	"romsmith/internal/z3ds"
 )
 
 // Nintendo 3DS images go to Z3DS (.zcci, .zcxi, .z3dsx, .zcia), which Azahar plays

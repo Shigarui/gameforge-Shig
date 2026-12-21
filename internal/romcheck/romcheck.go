@@ -11,7 +11,7 @@ import (
 	"math/bits"
 	"strings"
 
-	"gameforge/internal/nds"
+	"romsmith/internal/nds"
 )
 
 // Result is the outcome of a check.

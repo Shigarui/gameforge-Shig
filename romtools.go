@@ -10,9 +10,9 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/n64"
-	"gameforge/internal/romcheck"
+	"romsmith/internal/i18n"
+	"romsmith/internal/n64"
+	"romsmith/internal/romcheck"
 )
 
 // romJob is a tool of the ROMs tab that rewrites loose ROMs: in place, or

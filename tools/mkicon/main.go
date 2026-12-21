@@ -1,5 +1,5 @@
 // Command mkicon writes the Windows resource objects (rsrc_windows_*.syso)
-// that give gameforge.exe its icon in Explorer. The Go linker picks them up
+// that give romsmith.exe its icon in Explorer. The Go linker picks them up
 // automatically; run it again only after changing internal/icon:
 //
 //	go run ./tools/mkicon
@@ -12,7 +12,7 @@ import (
 	"log"
 	"os"
 
-	"gameforge/internal/icon"
+	"romsmith/internal/icon"
 )
 
 var sizes = []int{16, 20, 24, 32, 40, 48, 64, 256}

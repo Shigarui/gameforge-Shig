@@ -10,8 +10,8 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	"gameforge/internal/redump"
-	"gameforge/internal/rvz"
+	"romsmith/internal/redump"
+	"romsmith/internal/rvz"
 )
 
 const gcDat = `clrmamepro (

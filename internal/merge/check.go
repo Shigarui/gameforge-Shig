@@ -12,9 +12,9 @@ import (
 	"slices"
 	"strings"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nsz"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nsz"
+	"romsmith/internal/nx"
 )
 
 // CheckResult summarizes the check of a backup.

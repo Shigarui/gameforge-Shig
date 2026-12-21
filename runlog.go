@@ -7,7 +7,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 )
 
 // logMenu opens the log's right-click menu: save the log to a file, or

@@ -11,9 +11,9 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/config"
-	"gameforge/internal/nointro"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/config"
+	"romsmith/internal/nointro"
+	"romsmith/internal/sevenzip"
 )
 
 func TestRomName(t *testing.T) {

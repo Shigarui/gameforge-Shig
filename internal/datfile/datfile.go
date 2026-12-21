@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 )
 
 // BaseURL is libretro-database, whose folders hold the databases

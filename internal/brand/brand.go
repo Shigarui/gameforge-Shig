@@ -5,11 +5,11 @@ package brand
 
 const (
 	// Name is the app's name as the user sees it.
-	Name = "GameForge"
+	Name = "Romsmith"
 	// ID is the name in lower case, for files, folders and User-Agents.
-	ID = "gameforge"
+	ID = "romsmith"
 	// Repo is the GitHub repository, as owner/name.
-	Repo = "tschertel/gameforge"
+	Repo = "tschertel/romsmith"
 	// RepoURL is the project's page, with the source code and the releases.
 	RepoURL = "https://github.com/" + Repo
 	// CountURL is the project's server that counts the checks for new

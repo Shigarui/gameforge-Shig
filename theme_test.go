@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"gameforge/internal/config"
+	"romsmith/internal/config"
 )
 
 func TestDarkMode(t *testing.T) {

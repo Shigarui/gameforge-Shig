@@ -16,13 +16,13 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/ciso"
-	"gameforge/internal/datfile"
-	"gameforge/internal/discinfo"
-	"gameforge/internal/i18n"
-	"gameforge/internal/redump"
-	"gameforge/internal/rvz"
+	"romsmith/internal/chd"
+	"romsmith/internal/ciso"
+	"romsmith/internal/datfile"
+	"romsmith/internal/discinfo"
+	"romsmith/internal/i18n"
+	"romsmith/internal/redump"
+	"romsmith/internal/rvz"
 )
 
 // discDB is the local copy of the Redump databases, loaded on first use,

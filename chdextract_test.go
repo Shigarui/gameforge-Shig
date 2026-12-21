@@ -8,9 +8,9 @@ import (
 	"slices"
 	"testing"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/config"
-	"gameforge/internal/i18n"
+	"romsmith/internal/chd"
+	"romsmith/internal/config"
+	"romsmith/internal/i18n"
 )
 
 // TestExtractCHD lists a CHD of each kind, offers the formats it can be

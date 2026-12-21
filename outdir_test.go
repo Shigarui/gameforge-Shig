@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"gameforge/internal/config"
+	"romsmith/internal/config"
 )
 
 func TestOutputDirPerTab(t *testing.T) {

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/nsz"
-	"gameforge/internal/nx"
+	"romsmith/internal/nsz"
+	"romsmith/internal/nx"
 )
 
 func pfs0Section(t *testing.T, files map[string][]byte) testSection {

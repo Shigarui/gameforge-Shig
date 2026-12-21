@@ -7,7 +7,7 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/nds"
+	"romsmith/internal/nds"
 )
 
 // describeNDS shows a Nintendo DS ROM in the ROMs tab: its icon, game

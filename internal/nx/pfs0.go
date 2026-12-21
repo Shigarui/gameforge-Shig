@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"io"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // PFS0Entry is a file stored inside a PFS0 container. Offset is absolute,

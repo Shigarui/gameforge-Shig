@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/config"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/config"
+	"romsmith/internal/sevenzip"
 )
 
 // TestZipConverter: with ZIP chosen, a ROM and a 7z become ZIPs with the

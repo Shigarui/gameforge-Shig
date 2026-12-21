@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"gameforge/internal/titledb"
+	"romsmith/internal/titledb"
 )
 
 func TestOnline(t *testing.T) {

@@ -14,9 +14,9 @@ import (
 	"sort"
 	"strings"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nsz"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nsz"
+	"romsmith/internal/nx"
 )
 
 // Applying an update ("patching") builds a single base title that already

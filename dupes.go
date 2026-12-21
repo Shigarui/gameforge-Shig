@@ -11,8 +11,8 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
 )
 
 // Duplicates in the ROMs tab: files that hold the same game, such as a

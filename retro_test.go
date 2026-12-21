@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/retroach"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/retroach"
+	"romsmith/internal/sevenzip"
 )
 
 func TestRACheck(t *testing.T) {

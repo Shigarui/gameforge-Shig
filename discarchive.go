@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/chd"
-	"gameforge/internal/i18n"
-	"gameforge/internal/sevenzip"
-	"gameforge/internal/xiso"
+	"romsmith/internal/chd"
+	"romsmith/internal/i18n"
+	"romsmith/internal/sevenzip"
+	"romsmith/internal/xiso"
 )
 
 // The Discs tab also reads disc images that need no unpacking by hand:

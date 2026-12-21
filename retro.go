@@ -16,10 +16,10 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/arcade"
-	"gameforge/internal/nointro"
-	"gameforge/internal/retroach"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/arcade"
+	"romsmith/internal/nointro"
+	"romsmith/internal/retroach"
+	"romsmith/internal/sevenzip"
 )
 
 // raState is the local copy of the RetroAchievements game lists, loaded

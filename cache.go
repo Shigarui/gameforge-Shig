@@ -4,9 +4,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"gameforge/internal/nointro"
-	"gameforge/internal/redump"
-	"gameforge/internal/titledb"
+	"romsmith/internal/nointro"
+	"romsmith/internal/redump"
+	"romsmith/internal/titledb"
 )
 
 // cacheDirName is the folder, next to the configuration file, that holds

@@ -14,9 +14,9 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/merge"
-	"gameforge/internal/titledb"
+	"romsmith/internal/i18n"
+	"romsmith/internal/merge"
+	"romsmith/internal/titledb"
 )
 
 // A database older than this gets a hint to update it.

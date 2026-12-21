@@ -1,10 +1,10 @@
-# GameForge
+# Romsmith
 
 [Português (Brasil)](README.pt-BR.md)
 
 **Compress, verify and organize backups of the games you own**: Nintendo Switch, disc-based consoles and cartridge ROMs, in one small desktop app for Windows and Linux (macOS experimental). There is nothing to install, it is one file, and it needs no other tools.
 
-[![Latest release](https://img.shields.io/github/v/release/tschertel/gameforge)](https://github.com/tschertel/gameforge/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/tschertel/romsmith)](https://github.com/tschertel/romsmith/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tschertel)
 
@@ -65,13 +65,13 @@ For PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox and more:
 
 ## Download
 
-Get the file for your system from [Releases](https://github.com/tschertel/gameforge/releases/latest), unzip it and run it:
+Get the file for your system from [Releases](https://github.com/tschertel/romsmith/releases/latest), unzip it and run it:
 
 | System | File |
 |---|---|
-| Windows (64-bit) | `gameforge-X.Y.Z-windows-amd64.zip` → `gameforge.exe` |
-| Linux (64-bit) | `gameforge-X.Y.Z-linux-amd64.tar.gz` → `./gameforge` |
-| macOS (experimental, untested) | `gameforge-X.Y.Z-macos-arm64.tar.gz` (Apple Silicon) or `-amd64` (Intel) |
+| Windows (64-bit) | `romsmith-X.Y.Z-windows-amd64.zip` → `romsmith.exe` |
+| Linux (64-bit) | `romsmith-X.Y.Z-linux-amd64.tar.gz` → `./romsmith` |
+| macOS (experimental, untested) | `romsmith-X.Y.Z-macos-arm64.tar.gz` (Apple Silicon) or `-amd64` (Intel) |
 
 For Switch games, put your `prod.keys` in the `keys` folder next to the program. For Wii discs, also put the Wii common key there. Disc images and ROMs need no keys.
 
@@ -91,7 +91,7 @@ For Switch games, put your `prod.keys` in the `keys` folder next to the program.
 
 ## Support
 
-GameForge is free and will stay free. If it saved you time or disk space and you would like to say thanks, you can buy me a coffee:
+Romsmith is free and will stay free. If it saved you time or disk space and you would like to say thanks, you can buy me a coffee:
 
 <a href="https://buymeacoffee.com/tschertel"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=tschertel&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy Me a Coffee" height="45"></a>
 

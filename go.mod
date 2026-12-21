@@ -1,4 +1,4 @@
-module gameforge
+module romsmith
 
 go 1.27.3
 

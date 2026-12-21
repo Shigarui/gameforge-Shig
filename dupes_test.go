@@ -9,8 +9,8 @@ import (
 	"slices"
 	"testing"
 
-	"gameforge/internal/config"
-	"gameforge/internal/nointro"
+	"romsmith/internal/config"
+	"romsmith/internal/nointro"
 )
 
 // TestDupes groups the same Neo Geo game as a .neo, a .neo in a zip and

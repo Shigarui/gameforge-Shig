@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 
 	"github.com/jeandeaual/go-locale"
 )

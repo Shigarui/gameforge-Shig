@@ -7,7 +7,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	"gameforge/internal/i18n"
+	"romsmith/internal/i18n"
 )
 
 // shFileOp is SHFILEOPSTRUCTW with the natural alignment of 64-bit

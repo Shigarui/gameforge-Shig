@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/brand"
+	"romsmith/internal/brand"
 )
 
 var verbs = regexp.MustCompile(`%[-+# 0-9.]*[a-zA-Z%]`)

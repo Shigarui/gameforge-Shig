@@ -14,8 +14,8 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/arcade"
-	"gameforge/internal/i18n"
+	"romsmith/internal/arcade"
+	"romsmith/internal/i18n"
 )
 
 // converter is a file conversion with a tab of its own. Adding a format to

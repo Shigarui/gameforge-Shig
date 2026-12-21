@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"gameforge/internal/config"
-	"gameforge/internal/sevenzip"
+	"romsmith/internal/config"
+	"romsmith/internal/sevenzip"
 )
 
 // TestSameOutputOnce converts two items with the same output name at the

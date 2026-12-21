@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/brand"
-	"gameforge/internal/cachefile"
+	"romsmith/internal/brand"
+	"romsmith/internal/cachefile"
 )
 
 // FileName is the name of the cache file.

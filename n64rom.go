@@ -3,7 +3,7 @@ package main
 import (
 	"strconv"
 
-	"gameforge/internal/n64"
+	"romsmith/internal/n64"
 )
 
 // describeN64 shows a Nintendo 64 ROM in the ROMs tab: its game code,

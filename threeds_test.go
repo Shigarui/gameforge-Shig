@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/config"
-	"gameforge/internal/nointro"
-	"gameforge/internal/z3ds"
+	"romsmith/internal/config"
+	"romsmith/internal/nointro"
+	"romsmith/internal/z3ds"
 )
 
 // fake3DS is a small decrypted cartridge image: an NCSD header, its first

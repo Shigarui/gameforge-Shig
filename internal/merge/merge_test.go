@@ -16,8 +16,8 @@ import (
 	"strings"
 	"testing"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/nx"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nx"
 )
 
 type testKeys struct {

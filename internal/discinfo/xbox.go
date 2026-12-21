@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf16"
 
-	"gameforge/internal/xiso"
+	"romsmith/internal/xiso"
 )
 
 // Xbox platforms.

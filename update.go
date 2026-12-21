@@ -8,8 +8,8 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/config"
-	"gameforge/internal/update"
+	"romsmith/internal/config"
+	"romsmith/internal/update"
 )
 
 // The app can check whether a newer version is out, daily (the default),

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/retroach"
+	"romsmith/internal/i18n"
+	"romsmith/internal/retroach"
 )
 
 // raRow is a checked file, for the report.

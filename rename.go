@@ -9,8 +9,8 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/i18n"
-	"gameforge/internal/merge"
+	"romsmith/internal/i18n"
+	"romsmith/internal/merge"
 )
 
 // renaming is a file of the Switch list and its new path.

@@ -1,11 +1,22 @@
 # Changelog
 
-All notable changes to GameForge. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
+All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
+
+## [2.25.0] - Unreleased
+
+### Added
+- The ROMs tab compresses Nintendo 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx` and `.cia`) to Z3DS (`.zcci`, `.zcxi`, `.z3dsx`, `.zcia`), the format Azahar plays without unpacking. **Tools ▾** turns Z3DS files back into plain images, and checks the result.
+- 3DS games show their icon, product code and title in the list.
+- **Rename…** gives 3DS games their No-Intro names, found by the product code in the cartridge, eShop and New 3DS lists. The duplicate and 1G1R checks know them the same way.
+
+### Changed
+- The app has a new name: **Romsmith**. The program is now `romsmith` (`romsmith.exe` on Windows); put it in the folder of the old one to keep the settings, the keys and the downloaded lists. Settings kept in the user's configuration folder are moved by themselves.
+- Temporary files and folders no longer carry the app's name.
 
 ## [2.24.3] - 2026-12-15
 
 ### Changed
-- The settings file is named `config.json`. An older `gameforge.json` (or `nspmerge.json`) next to the app, or in the user's config folder, is renamed to it at the first start, with every setting kept.
+- The settings file is named `config.json`. The settings file of an older version, next to the app, or in the user's config folder, is renamed to it at the first start, with every setting kept.
 
 ## [2.24.2] - 2026-12-13
 
@@ -110,9 +121,9 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 ## [2.22.0] - 2026-11-26
 
 ### Added
-- **Check backup ▾** checks many Switch backups at once: the files chosen in the dialog or the files checked in the list, with a summary at the end that names those with problems ([#4](https://github.com/tschertel/gameforge/issues/4)).
-- **Updates and DLCs ▾ → Export what is missing (CSV)…** saves, one row per game, the missing update and the missing and outdated DLCs ([#4](https://github.com/tschertel/gameforge/issues/4)).
-- **Save the log of each run to a file**, in the About window, keeps the log of each run as a dated text file in the `logs` folder; off by default ([#4](https://github.com/tschertel/gameforge/issues/4)).
+- **Check backup ▾** checks many Switch backups at once: the files chosen in the dialog or the files checked in the list, with a summary at the end that names those with problems ([#4](https://github.com/tschertel/romsmith/issues/4)).
+- **Updates and DLCs ▾ → Export what is missing (CSV)…** saves, one row per game, the missing update and the missing and outdated DLCs ([#4](https://github.com/tschertel/romsmith/issues/4)).
+- **Save the log of each run to a file**, in the About window, keeps the log of each run as a dated text file in the `logs` folder; off by default ([#4](https://github.com/tschertel/romsmith/issues/4)).
 - **Archive: 7z or ZIP** in the ROMs tab. ZIP archives are larger but open in emulators that list 7z and crash on it; with ZIP, 7z files in the list become ZIPs with the same files and dates. Thanks to the macOS user on Reddit who asked for it.
 
 ### Changed
@@ -120,8 +131,8 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 ### Fixed
 - Drop-down lists can no longer be typed into after a run.
-- On macOS, the descriptions at the top of the tabs no longer make the window grow or change size again and again: a description no longer asks for more room than the window gives it ([#3](https://github.com/tschertel/gameforge/pull/3), by @mbisono).
-- On macOS, the automatic theme follows the system's dark mode, and the window's own parts (title bar, native controls) follow the theme chosen ([#3](https://github.com/tschertel/gameforge/pull/3), by @mbisono).
+- On macOS, the descriptions at the top of the tabs no longer make the window grow or change size again and again: a description no longer asks for more room than the window gives it ([#3](https://github.com/tschertel/romsmith/pull/3), by @mbisono).
+- On macOS, the automatic theme follows the system's dark mode, and the window's own parts (title bar, native controls) follow the theme chosen ([#3](https://github.com/tschertel/romsmith/pull/3), by @mbisono).
 
 ## [2.21.1] - 2026-11-25
 
@@ -137,7 +148,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 ### Fixed
 - An NSZ whose compressed data is cut off (a solid NCZ, for example from an interrupted download) is reported as corrupt; before, it became a shorter NCA in the NSP and the verification still passed.
-- `gameforge.json` is saved to a temporary file that then replaces it, so an interrupted save no longer leaves a broken file whose settings were then reset; a file that cannot be read is kept as `gameforge.json.bad`. On Linux and macOS the file is now readable by its owner only also when an older version created it.
+- The settings file is saved to a temporary file that then replaces it, so an interrupted save no longer leaves a broken file whose settings were then reset; a file that cannot be read is kept with `.bad` added to its name. On Linux and macOS the file is now readable by its owner only also when an older version created it.
 - Two files with the same output name (`Game.gb` and `Game.zip` both become `Game.7z`) are no longer converted at the same time; the second one is skipped as existing.
 - A damaged file that made a reader fail unexpectedly (for example a CHD whose header gives an impossible size) no longer closes the app: that file fails, with its error in the log, and the others go on.
 - On Linux, renaming a file to a name that differs only in upper and lower case no longer replaces another file with that name.
@@ -292,7 +303,7 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 ## [2.9.0] - 2026-11-16
 
 ### Added
-- **Check RetroAchievements** in the ROMs tab tells, in the status column, whether each ROM, ZIP or 7z is a version RetroAchievements recognizes (with the game's name and number of achievements), from the hash RetroAchievements identifies games by, computed with its rules per console. The game lists come from the RetroAchievements web API, with the user's own API key, kept in `gameforge.json` (`retroachievements_key`) and set in the **Names database ▾** menu; they are cached in `retroachievements.cache`.
+- **Check RetroAchievements** in the ROMs tab tells, in the status column, whether each ROM, ZIP or 7z is a version RetroAchievements recognizes (with the game's name and number of achievements), from the hash RetroAchievements identifies games by, computed with its rules per console. The game lists come from the RetroAchievements web API, with the user's own API key, kept in `romsmith.json` (`retroachievements_key`) and set in the **Names database ▾** menu; they are cached in `retroachievements.cache`.
 - When RetroAchievements has a game but not the version checked, the status says so ("only another version is supported") and the log links to the supported versions.
 - **Check RetroAchievements** in the Discs tab does the same for CHD, ISO, CUE and GDI images of PS1, PS2, PSP, Dreamcast, Saturn and Sega CD discs, with the disc hashes of rcheevos (boot executable, PARAM.SFO and EBOOT.BIN, IP.BIN and boot file, or the disc header), reading only those files.
 - **Rename…** in the GameCube/Wii → RVZ tab gives ISO, GCM and RVZ files their Redump names, with the Discs tab's databases. RVZ files are listed in the tab (game ID, title and image size from the RVZ header), not converted.
@@ -301,8 +312,8 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 
 ### Changed
 - The **ROMs → 7z** tab is now called **ROMs**, since it also renames and checks; it and the **Discs** tab are the last tabs.
-- The downloaded databases (`titledb.cache`, `redump.cache`, `nointro.cache`) are kept in a `cache` folder next to `gameforge.json`; older ones are moved there at startup.
-- `gameforge.json` is written readable by the user only (Linux), since it may hold the API key.
+- The downloaded databases (`titledb.cache`, `redump.cache`, `nointro.cache`) are kept in a `cache` folder next to the settings file; older ones are moved there at startup.
+- The settings file is written readable by the user only (Linux), since it may hold the API key.
 - The note in the `keys` folder is now `keys/README.txt`, in English (it was `LEIA-ME.txt`, in Portuguese).
 
 ### Fixed
@@ -400,51 +411,52 @@ All notable changes to GameForge. The format follows [Keep a Changelog](https://
 ## [2.0.0]
 
 ### Added
-- First version as GameForge, with tabs for disc images besides Nintendo Switch: conversion to CHD, Xbox XISO, GameCube/Wii RVZ and CSO/ZSO.
+- Tabs for disc images besides Nintendo Switch: conversion to CHD, Xbox XISO, GameCube/Wii RVZ and CSO/ZSO.
 
 ## 1.x
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
-[2.24.3]: https://github.com/tschertel/gameforge/releases/tag/v2.24.3
-[2.24.2]: https://github.com/tschertel/gameforge/releases/tag/v2.24.2
-[2.24.1]: https://github.com/tschertel/gameforge/releases/tag/v2.24.1
-[2.24.0]: https://github.com/tschertel/gameforge/releases/tag/v2.24.0
-[2.23.9]: https://github.com/tschertel/gameforge/releases/tag/v2.23.9
-[2.23.8]: https://github.com/tschertel/gameforge/releases/tag/v2.23.8
-[2.23.7]: https://github.com/tschertel/gameforge/releases/tag/v2.23.7
-[2.23.6]: https://github.com/tschertel/gameforge/releases/tag/v2.23.6
-[2.23.5]: https://github.com/tschertel/gameforge/releases/tag/v2.23.5
-[2.23.4]: https://github.com/tschertel/gameforge/releases/tag/v2.23.4
-[2.23.3]: https://github.com/tschertel/gameforge/releases/tag/v2.23.3
-[2.23.2]: https://github.com/tschertel/gameforge/releases/tag/v2.23.2
-[2.23.1]: https://github.com/tschertel/gameforge/releases/tag/v2.23.1
-[2.23.0]: https://github.com/tschertel/gameforge/releases/tag/v2.23.0
-[2.22.0]: https://github.com/tschertel/gameforge/releases/tag/v2.22.0
-[2.21.1]: https://github.com/tschertel/gameforge/releases/tag/v2.21.1
-[2.21.0]: https://github.com/tschertel/gameforge/releases/tag/v2.21.0
-[2.20.3]: https://github.com/tschertel/gameforge/releases/tag/v2.20.3
-[2.20.2]: https://github.com/tschertel/gameforge/releases/tag/v2.20.2
-[2.20.1]: https://github.com/tschertel/gameforge/releases/tag/v2.20.1
-[2.20.0]: https://github.com/tschertel/gameforge/releases/tag/v2.20.0
-[2.19.0]: https://github.com/tschertel/gameforge/releases/tag/v2.19.0
-[2.18.0]: https://github.com/tschertel/gameforge/releases/tag/v2.18.0
-[2.17.1]: https://github.com/tschertel/gameforge/releases/tag/v2.17.1
-[2.17.0]: https://github.com/tschertel/gameforge/releases/tag/v2.17.0
-[2.16.0]: https://github.com/tschertel/gameforge/releases/tag/v2.16.0
-[2.15.0]: https://github.com/tschertel/gameforge/releases/tag/v2.15.0
-[2.14.0]: https://github.com/tschertel/gameforge/releases/tag/v2.14.0
-[2.13.1]: https://github.com/tschertel/gameforge/releases/tag/v2.13.1
-[2.13.0]: https://github.com/tschertel/gameforge/releases/tag/v2.13.0
-[2.12.0]: https://github.com/tschertel/gameforge/releases/tag/v2.12.0
-[2.11.1]: https://github.com/tschertel/gameforge/releases/tag/v2.11.1
-[2.11.0]: https://github.com/tschertel/gameforge/releases/tag/v2.11.0
-[2.10.0]: https://github.com/tschertel/gameforge/releases/tag/v2.10.0
-[2.9.0]: https://github.com/tschertel/gameforge/releases/tag/v2.9.0
-[2.8.0]: https://github.com/tschertel/gameforge/releases/tag/v2.8.0
-[2.7.1]: https://github.com/tschertel/gameforge/releases/tag/v2.7.1
-[2.7.0]: https://github.com/tschertel/gameforge/releases/tag/v2.7.0
-[2.6.0]: https://github.com/tschertel/gameforge/tree/v2.6.0
-[2.5.0]: https://github.com/tschertel/gameforge/tree/v2.5.0
-[2.4.0]: https://github.com/tschertel/gameforge/tree/v2.4.0
-[2.3.1]: https://github.com/tschertel/gameforge/tree/v2.3.1
+[2.25.0]: https://github.com/tschertel/romsmith/releases/tag/v2.25.0
+[2.24.3]: https://github.com/tschertel/romsmith/releases/tag/v2.24.3
+[2.24.2]: https://github.com/tschertel/romsmith/releases/tag/v2.24.2
+[2.24.1]: https://github.com/tschertel/romsmith/releases/tag/v2.24.1
+[2.24.0]: https://github.com/tschertel/romsmith/releases/tag/v2.24.0
+[2.23.9]: https://github.com/tschertel/romsmith/releases/tag/v2.23.9
+[2.23.8]: https://github.com/tschertel/romsmith/releases/tag/v2.23.8
+[2.23.7]: https://github.com/tschertel/romsmith/releases/tag/v2.23.7
+[2.23.6]: https://github.com/tschertel/romsmith/releases/tag/v2.23.6
+[2.23.5]: https://github.com/tschertel/romsmith/releases/tag/v2.23.5
+[2.23.4]: https://github.com/tschertel/romsmith/releases/tag/v2.23.4
+[2.23.3]: https://github.com/tschertel/romsmith/releases/tag/v2.23.3
+[2.23.2]: https://github.com/tschertel/romsmith/releases/tag/v2.23.2
+[2.23.1]: https://github.com/tschertel/romsmith/releases/tag/v2.23.1
+[2.23.0]: https://github.com/tschertel/romsmith/releases/tag/v2.23.0
+[2.22.0]: https://github.com/tschertel/romsmith/releases/tag/v2.22.0
+[2.21.1]: https://github.com/tschertel/romsmith/releases/tag/v2.21.1
+[2.21.0]: https://github.com/tschertel/romsmith/releases/tag/v2.21.0
+[2.20.3]: https://github.com/tschertel/romsmith/releases/tag/v2.20.3
+[2.20.2]: https://github.com/tschertel/romsmith/releases/tag/v2.20.2
+[2.20.1]: https://github.com/tschertel/romsmith/releases/tag/v2.20.1
+[2.20.0]: https://github.com/tschertel/romsmith/releases/tag/v2.20.0
+[2.19.0]: https://github.com/tschertel/romsmith/releases/tag/v2.19.0
+[2.18.0]: https://github.com/tschertel/romsmith/releases/tag/v2.18.0
+[2.17.1]: https://github.com/tschertel/romsmith/releases/tag/v2.17.1
+[2.17.0]: https://github.com/tschertel/romsmith/releases/tag/v2.17.0
+[2.16.0]: https://github.com/tschertel/romsmith/releases/tag/v2.16.0
+[2.15.0]: https://github.com/tschertel/romsmith/releases/tag/v2.15.0
+[2.14.0]: https://github.com/tschertel/romsmith/releases/tag/v2.14.0
+[2.13.1]: https://github.com/tschertel/romsmith/releases/tag/v2.13.1
+[2.13.0]: https://github.com/tschertel/romsmith/releases/tag/v2.13.0
+[2.12.0]: https://github.com/tschertel/romsmith/releases/tag/v2.12.0
+[2.11.1]: https://github.com/tschertel/romsmith/releases/tag/v2.11.1
+[2.11.0]: https://github.com/tschertel/romsmith/releases/tag/v2.11.0
+[2.10.0]: https://github.com/tschertel/romsmith/releases/tag/v2.10.0
+[2.9.0]: https://github.com/tschertel/romsmith/releases/tag/v2.9.0
+[2.8.0]: https://github.com/tschertel/romsmith/releases/tag/v2.8.0
+[2.7.1]: https://github.com/tschertel/romsmith/releases/tag/v2.7.1
+[2.7.0]: https://github.com/tschertel/romsmith/releases/tag/v2.7.0
+[2.6.0]: https://github.com/tschertel/romsmith/tree/v2.6.0
+[2.5.0]: https://github.com/tschertel/romsmith/tree/v2.5.0
+[2.4.0]: https://github.com/tschertel/romsmith/tree/v2.4.0
+[2.3.1]: https://github.com/tschertel/romsmith/tree/v2.3.1

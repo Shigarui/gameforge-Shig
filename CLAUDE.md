@@ -1,12 +1,12 @@
-# GameForge — notes for Claude
+# Romsmith — notes for Claude
 
-GameForge is a Go desktop app (Tk GUI via `modernc.org/tk9.0`, no CGO) for backups of games the user owns: Nintendo Switch NSP/NSZ merging and compression, disc images (CHD, XISO, RVZ, CSO/ZSO, Redump names), and ROMs (7z, No-Intro names, RetroAchievements check). Repository: https://github.com/tschertel/gameforge (MIT).
+Romsmith is a Go desktop app (Tk GUI via `modernc.org/tk9.0`, no CGO) for backups of games the user owns: Nintendo Switch NSP/NSZ merging and compression, disc images (CHD, XISO, RVZ, CSO/ZSO, Redump names), and ROMs (7z, No-Intro names, RetroAchievements check). Repository: https://github.com/tschertel/romsmith (MIT).
 
 The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, commit messages, README.md and CHANGELOG.md are in English.
 
 ## Build and test
 
-- Windows: `./build.ps1` (PowerShell) → `gameforge.exe`, built with `-H windowsgui`. Linux: `./build.sh`, or `CGO_ENABLED=0 GOOS=linux go build -ldflags '-s -w' -o gameforge .`
+- Windows: `./build.ps1` (PowerShell) → `romsmith.exe`, built with `-H windowsgui`. Linux: `./build.sh`, or `CGO_ENABLED=0 GOOS=linux go build -ldflags '-s -w' -o romsmith .`
 - macOS (experimental): `CGO_ENABLED=0 GOOS=darwin GOARCH=arm64` (or `amd64`) cross-compiles from Windows. There is no Mac to test on, so the macOS builds are compiled but never run; say so whenever they come up.
 - Tests: `go vet ./... && go test ./...`. Optional tests run when an environment variable is set:
   - `SEVENZIP` points to `7z.exe` (7-Zip compatibility);
@@ -34,12 +34,12 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 2. Commit, push, then create an annotated tag `vX.Y.Z` and push it.
 3. Build from the tag with `CGO_ENABLED=0` and `-trimpath`, for Windows (`-H windowsgui -s -w`), Linux (`-s -w`) and macOS arm64 and amd64 (`-s -w`, experimental).
 4. Package the builds:
-   - Windows: `gameforge-X.Y.Z-windows-amd64.zip` with `gameforge.exe`.
-   - Linux: `gameforge-X.Y.Z-linux-amd64.tar.gz` with `gameforge`, mode 755.
-   - macOS: `gameforge-X.Y.Z-macos-arm64.tar.gz` and `gameforge-X.Y.Z-macos-amd64.tar.gz` with `gameforge`, mode 755.
-   - All, inside a `gameforge-X.Y.Z/` folder: README.md, README.pt-BR.md, `docs/GUIDE.md`, `docs/GUIDE.pt-BR.md`, CHANGELOG.md, LICENSE, THIRD_PARTY_LICENSES.txt, `keys/README.txt`.
+   - Windows: `romsmith-X.Y.Z-windows-amd64.zip` with `romsmith.exe`.
+   - Linux: `romsmith-X.Y.Z-linux-amd64.tar.gz` with `romsmith`, mode 755.
+   - macOS: `romsmith-X.Y.Z-macos-arm64.tar.gz` and `romsmith-X.Y.Z-macos-amd64.tar.gz` with `romsmith`, mode 755.
+   - All, inside a `romsmith-X.Y.Z/` folder: README.md, README.pt-BR.md, `docs/GUIDE.md`, `docs/GUIDE.pt-BR.md`, CHANGELOG.md, LICENSE, THIRD_PARTY_LICENSES.txt, `keys/README.txt`.
    - Also write `SHA256SUMS.txt`.
-5. Publish with `gh release create vX.Y.Z --repo tschertel/gameforge`, with notes taken from the changelog (downloads, the keys note, what's new). The macOS downloads are marked experimental and untested, with how to get past Gatekeeper (unsigned: System Settings → Privacy & Security → Open Anyway, or `xattr -d com.apple.quarantine gameforge`). The user handles GitHub and `gh` logins.
+5. Publish with `gh release create vX.Y.Z --repo tschertel/romsmith`, with notes taken from the changelog (downloads, the keys note, what's new). The macOS downloads are marked experimental and untested, with how to get past Gatekeeper (unsigned: System Settings → Privacy & Security → Open Anyway, or `xattr -d com.apple.quarantine romsmith`). The user handles GitHub and `gh` logins.
 
 ## Hard rules
 

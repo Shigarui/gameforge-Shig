@@ -13,9 +13,9 @@ import (
 
 	. "modernc.org/tk9.0"
 
-	"gameforge/internal/arcade"
-	"gameforge/internal/i18n"
-	"gameforge/internal/nointro"
+	"romsmith/internal/arcade"
+	"romsmith/internal/i18n"
+	"romsmith/internal/nointro"
 )
 
 // collectionRow is a game in one console folder of the collection.

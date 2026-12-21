@@ -6,8 +6,8 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"gameforge/internal/nsz"
-	"gameforge/internal/nx"
+	"romsmith/internal/nsz"
+	"romsmith/internal/nx"
 )
 
 const ivfcOrder = 14
