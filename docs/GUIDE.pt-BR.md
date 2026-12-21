@@ -348,7 +348,7 @@ ou `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags "-s -w" -o romsmith 
 CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags "-s -w" -o romsmith .
 ```
 
-para Apple Silicon (M1 em diante), ou `GOARCH=amd64` para Macs Intel, em qualquer sistema. As versões de macOS são compiladas do mesmo código, mas não foram testadas num Mac: podem ter problemas que as de Windows e Linux não têm, e relatos são bem-vindos. Elas não são assinadas nem notarizadas pela Apple, então o macOS bloqueia uma cópia baixada na primeira vez que é aberta; libere em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**, ou rode `xattr -d com.apple.quarantine romsmith` na pasta dela. Como no Linux, não há arrastar e soltar, o tema automático é o claro e os originais apagados não vão para a Lixeira.
+para Apple Silicon (M1 em diante), ou `GOARCH=amd64` para Macs Intel, em qualquer sistema. As versões de macOS são compiladas do mesmo código, mas não foram testadas num Mac: podem ter problemas que as de Windows e Linux não têm, e relatos são bem-vindos. Elas não são assinadas nem notarizadas pela Apple, então o macOS bloqueia uma cópia baixada na primeira vez que é aberta; libere em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim**, ou rode `xattr -d com.apple.quarantine romsmith` na pasta dela. Como no Linux, não há arrastar e soltar e os originais apagados não vão para a Lixeira.
 
 ### Testes
 

@@ -2,7 +2,7 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
-## [2.25.0] - Unreleased
+## [2.25.0] - 2026-12-21
 
 ### Added
 - The ROMs tab compresses Nintendo 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx` and `.cia`) to Z3DS (`.zcci`, `.zcxi`, `.z3dsx`, `.zcia`), the format Azahar plays without unpacking. **Tools ▾** turns Z3DS files back into plain images, and checks the result.
