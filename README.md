@@ -12,7 +12,14 @@
 
 Current version: **2.27.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
-> **New in 2.25: Nintendo 3DS for Azahar.** The ROMs tab compresses 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.cia`) to Z3DS (`.zcci`, `.zcia`…), the format Azahar plays without unpacking, and turns Z3DS files back into plain images for other emulators.
+## Why Romsmith
+
+- **Renames without unpacking.** CHD, RVZ, CSO/ZSO, XISO and WBFS files get their Redump names, found by the code on the disc; ZIP and 7z files get their No-Intro names from the checksum in the archive's header. Nothing is extracted, also for CHDs made by `chdman`.
+- **Saves follow your games.** When a game is renamed, its RetroArch saves, save states and thumbnails are renamed with it, and `.m3u` playlists are updated.
+- **Checks RetroAchievements inside CHD, ZIP and 7z files**, so you can compress first and check later. When only another version of a game has achievements, one click shows which.
+- **Converts straight from ZIP and 7z** to CHD, and Wii WBFS images straight to RVZ, with no temporary files to clean up by hand.
+- **No other tools needed**: no chdman, DolphinTool or 7-Zip. CHDs compress about as fast as with `chdman` and extract 2 to 3 times faster, and it runs natively on Linux.
+- **Careful with your files**: every result is read back after writing, renaming shows the changes first and never writes over a file, and the free space is checked before converting.
 
 ## What it does
 
@@ -58,7 +65,6 @@ For PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox and more:
 - **Keeps your lists fresh**: if you agree, the app looks at startup for the name lists you downloaded that have grown old and asks before updating them. Lists you never used are never downloaded.
 - **Tells you about new versions**, with a link at the top of the window, and on Windows and Linux updates itself with one click (the download's signature is checked first). It asks first, and sends only the app's version and your system, which the project's server counts to know roughly how many people use the app ([what is sent and kept](server/README.md)).
 - **Remembers where you were**: each tab keeps its own output folder, and the last tab, the window size and the columns come back on the next start.
-- **Renames the RetroArch way**: saves, save states and thumbnails named after a game are renamed with it, and the `.m3u` playlists of games on several discs are updated.
 - **Shows your games**: icons of DS, PSP, GameCube and Xbox games and the labels of Dreamcast discs, right in the lists.
 - **Keeps a log of each run**, if you want: the About window can save what each run writes to the log as a dated text file in a `logs` folder.
 - **Drag and drop** files or folders onto the window (Windows and Linux): each file goes to the tab of its format.

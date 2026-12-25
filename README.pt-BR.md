@@ -12,7 +12,14 @@
 
 Versão atual: **2.27.0**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
 
-> **Novo na 2.25: Nintendo 3DS para o Azahar.** A aba ROMs comprime jogos de 3DS (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.cia`) em Z3DS (`.zcci`, `.zcia`…), o formato que o Azahar roda sem descompactar, e transforma arquivos Z3DS de volta em imagens normais para outros emuladores.
+## Por que o Romsmith
+
+- **Renomeia sem descompactar.** Arquivos CHD, RVZ, CSO/ZSO, XISO e WBFS recebem o nome Redump, achado pelo código gravado no disco; arquivos ZIP e 7z recebem o nome No-Intro pelo checksum do cabeçalho do arquivo compactado. Nada é extraído, também nos CHDs feitos pelo `chdman`.
+- **Os saves acompanham os jogos.** Quando um jogo é renomeado, os saves, save states e miniaturas dele no RetroArch são renomeados junto, e as playlists `.m3u` são atualizadas.
+- **Verifica o RetroAchievements dentro de arquivos CHD, ZIP e 7z**, então dá para comprimir primeiro e verificar depois. Quando só outra versão do jogo tem conquistas, um clique mostra qual.
+- **Converte direto de ZIP e 7z** para CHD, e imagens WBFS de Wii direto para RVZ, sem arquivos temporários para limpar à mão.
+- **Não precisa de outras ferramentas**: nada de chdman, DolphinTool ou 7-Zip. Os CHDs são comprimidos quase tão rápido quanto no `chdman` e extraídos de 2 a 3 vezes mais rápido, e o app roda nativo no Linux.
+- **Cuidado com os seus arquivos**: cada resultado é relido depois de gravado, a renomeação mostra as mudanças antes e nunca sobrescreve um arquivo, e o espaço livre é conferido antes de converter.
 
 ## O que ele faz
 
@@ -58,7 +65,6 @@ Para PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox e outros:
 - **Mantém as listas em dia**: se você aceitar, o app procura ao abrir as listas de nomes que você baixou e que ficaram velhas, e pergunta antes de atualizar. Listas que você nunca usou nunca são baixadas.
 - **Avisa de versões novas**, com um link no topo da janela, e no Windows e no Linux se atualiza com um clique (a assinatura do download é conferida antes). Pergunta antes, e envia só a versão do app e o seu sistema, que o servidor do projeto conta para saber mais ou menos quantas pessoas usam o app ([o que é enviado e guardado](server/README.md)).
 - **Lembra onde você estava**: cada aba guarda a própria pasta de saída, e a última aba, o tamanho da janela e as colunas voltam na próxima vez.
-- **Renomeia do jeito do RetroArch**: saves, save states e capturas com o nome do jogo são renomeados junto, e as playlists `.m3u` de jogos com vários discos são atualizadas.
 - **Mostra os seus jogos**: ícones de jogos de DS, PSP, GameCube e Xbox e os rótulos dos discos de Dreamcast, direto nas listas.
 - **Guarda o log de cada execução**, se você quiser: a janela Sobre pode salvar o que cada execução escreve no log num arquivo de texto com a data, na pasta `logs`.
 - **Arrastar e soltar** arquivos ou pastas na janela (Windows e Linux): cada arquivo vai para a aba do seu formato.
