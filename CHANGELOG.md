@@ -2,6 +2,17 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.26.0] - 2026-12-25
+
+### Added
+- **Update now**, on Windows and Linux: when a new version is out, a button next to the notice at the top of the window installs it. After asking, the app downloads the new version for your system from GitHub, checks the release's digital signature and the archive's checksum, replaces its own program file and offers to restart. Nothing is replaced if a check fails, and nothing is downloaded without the click. It works from this version on: this one still has to be downloaded by hand. On macOS only the link is shown.
+- RVZ has a **Compression** choice: **Maximum** (the default, as before) or **Fast**, which compresses 2 to 4 times faster, about as fast as Dolphin, for files about 1 to 4 percent larger.
+
+### Changed
+- CD images become CHD about 40% faster, with the same result: FLAC, the slowest codec, is no longer tried on sectors that hold data, where it never wins.
+- The RVZ block size is chosen from a list, so the options row fits a smaller window.
+- The guides compare the speed with `chdman` and Dolphin on real games.
+
 ## [2.25.0] - 2026-12-21
 
 ### Added
@@ -417,6 +428,7 @@ All notable changes to Romsmith. The format follows [Keep a Changelog](https://k
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.26.0]: https://github.com/tschertel/romsmith/releases/tag/v2.26.0
 [2.25.0]: https://github.com/tschertel/romsmith/releases/tag/v2.25.0
 [2.24.3]: https://github.com/tschertel/romsmith/releases/tag/v2.24.3
 [2.24.2]: https://github.com/tschertel/romsmith/releases/tag/v2.24.2
