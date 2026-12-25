@@ -10,7 +10,7 @@
 
 ![A aba Nintendo Switch](docs/images/pt-BR/switch.png)
 
-Versão atual: **2.26.0**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
+Versão atual: **2.27.0**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
 
 > **Novo na 2.25: Nintendo 3DS para o Azahar.** A aba ROMs comprime jogos de 3DS (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.cia`) em Z3DS (`.zcci`, `.zcia`…), o formato que o Azahar roda sem descompactar, e transforma arquivos Z3DS de volta em imagens normais para outros emuladores.
 

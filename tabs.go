@@ -66,6 +66,7 @@ type converter struct {
 type convAction struct {
 	button, tip string                  // message keys
 	accept      func(it *convItem) bool // the items it converts (back only)
+	extract     bool                    // writes the items unpacked (back only)
 	outName     func(it *convItem) string
 	run         func(ctx context.Context, u *ui, it *convItem, out string, verify bool,
 		progress func(verifying bool, done, total int64)) (inSize, outSize int64, err error)
@@ -91,6 +92,7 @@ type convItem struct {
 	mode     string // converter-specific choice, e.g. "cd" or "dvd"; "" = automatic
 	kind     string // what describe resolved, e.g. "cd" or "dvd"
 	size     int64  // input size including the files a sheet refers to; 0 = the file's size
+	unpacked int64  // size once extracted (a CHD or CSO), if known
 	ok       bool
 	infoOnly bool   // listed for what it is, not to convert (e.g. a CHD)
 	icon     []byte // PNG shown next to the check box (PSP games)
@@ -551,11 +553,7 @@ func (t *convTab) refresh(u *ui) {
 		}
 		t.tree.Insert("", "end", Id(it.id), mark, Txt(t.rowName(u, it)), values)
 		if t.checked[it.path] {
-			if it.size > 0 {
-				size += it.size
-			} else if st, err := os.Stat(it.path); err == nil {
-				size += st.Size()
-			}
+			size += it.inputSize()
 		}
 	}
 	t.tree.Heading("#0", Image(checkImage(t.allState())))
@@ -655,6 +653,17 @@ func (t *convTab) startWith(u *ui, items []*convItem, act convAction) {
 			MessageBox(Parent(App), Icon("error"), Title(T("app.title")), Msg(T("err.out_dir", outDir)))
 			return
 		}
+	}
+	need := map[string]int64{}
+	for _, it := range items {
+		dir := outDir
+		if dir == "" {
+			dir = filepath.Dir(it.path)
+		}
+		need[dir] += outputNeed(it, act.extract)
+	}
+	if !enoughSpace(need) {
+		return
 	}
 	verify := !u.cfg.SkipVerify
 	ctx, cancel := context.WithCancel(context.Background())

@@ -143,9 +143,10 @@ var chdConverter = &converter{
 		return []Widget{rename, check, parent.TSeparator(Orient("vertical")), dbBtn, discDB.status}
 	},
 	back: &convAction{
-		button: "btn.extract_chd",
-		tip:    "btn.extract_chd.tip",
-		accept: func(it *convItem) bool { return (isCHD(it.path) || isCSO(it.path)) && it.kind != "" },
+		button:  "btn.extract_chd",
+		tip:     "btn.extract_chd.tip",
+		accept:  func(it *convItem) bool { return (isCHD(it.path) || isCSO(it.path)) && it.kind != "" },
+		extract: true,
 		outName: func(it *convItem) string {
 			return strings.TrimSuffix(filepath.Base(it.path), filepath.Ext(it.path)) + "." + extractExt(it)
 		},
@@ -438,6 +439,7 @@ func describeCSO(it *convItem) {
 		return
 	}
 	format, iso := r.Header.Format.String(), humanSize(r.Header.Size)
+	it.unpacked = r.Header.Size
 	r.Close()
 	info, _ := discinfo.InfoFromCSO(it.path)
 	it.platform, it.icon = info.Platform, info.Icon
@@ -500,6 +502,7 @@ func describeCHD(it *convItem) {
 		return
 	}
 	it.kind = strings.TrimPrefix(d.DefaultExt(), ".")
+	it.unpacked = d.Reader().LogicalBytes
 	var kind fmt.Stringer
 	switch {
 	case d.DVD:

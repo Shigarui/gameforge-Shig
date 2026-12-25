@@ -211,6 +211,27 @@ var messages = map[string]msg{
 		"⏭ %s existe déjà, ignoré.",
 		"⏭ %s ya existe, se omite.",
 	},
+	"space.low": {
+		"There may not be enough free space.",
+		"Talvez não haja espaço livre suficiente.",
+		"Möglicherweise reicht der freie Speicherplatz nicht.",
+		"L'espace libre pourrait ne pas suffire.",
+		"Puede que no haya suficiente espacio libre.",
+	},
+	"space.line": {
+		"%s: needs up to %s, %s free",
+		"%s: precisa de até %s, %s livres",
+		"%s: braucht bis zu %s, %s frei",
+		"%s : jusqu'à %s nécessaires, %s libres",
+		"%s: necesita hasta %s, %s libres",
+	},
+	"space.low.detail": {
+		"These are upper limits: compressed files usually take much less. A conversion that runs out of space stops with an error and leaves no partial file. Convert anyway?",
+		"São limites máximos: arquivos comprimidos costumam ocupar bem menos. Uma conversão que ficar sem espaço para com um erro e não deixa arquivo pela metade. Converter mesmo assim?",
+		"Das sind Obergrenzen: Komprimierte Dateien brauchen meist viel weniger. Eine Umwandlung, der der Platz ausgeht, bricht mit einem Fehler ab und hinterlässt keine halbe Datei. Trotzdem umwandeln?",
+		"Ce sont des maximums : les fichiers compressés prennent en général bien moins. Une conversion qui manque de place s'arrête sur une erreur sans laisser de fichier incomplet. Convertir quand même ?",
+		"Son límites máximos: los archivos comprimidos suelen ocupar mucho menos. Una conversión que se queda sin espacio se detiene con un error y no deja ningún archivo a medias. ¿Convertir de todos modos?",
+	},
 	"log.no_base": {
 		"    ⚠ no base game selected — the NSP will contain only update/DLC.",
 		"    ⚠ nenhum jogo base marcado — o NSP terá só atualização/DLC.",

@@ -142,7 +142,9 @@ import (
 // the app updates itself with Update now: it downloads the release's archive,
 // checks its checksum against SHA256SUMS.txt, signed with the project's
 // Ed25519 key (tools/sign), replaces its program file and restarts.
-const appVersion = "2.26.0"
+// 2.27.0 checks the free space on the output drives before converting, in
+// every tab, and asks whether to go on when the results may not fit.
+const appVersion = "2.27.0"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL

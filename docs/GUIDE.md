@@ -23,6 +23,8 @@ Files dropped on the window (or folders, with their subfolders when **Include su
 
 In the conversion tabs, the list has the columns **Platform** (detected from the disc contents), **Details** and **Status**: when you convert, each row shows "Queued", "Converting 43%", "Verifying 80%" and, at the end, the size of the result, how much smaller it is and how long it took, or why it failed ("⏭ already exists", "✗ …", "■ cancelled"). Each file has a check box; the box in the header of the **File** column checks every file, or unchecks them all when they all are, and shows a dash when only some are.
 
+Before converting, in every tab, the app checks the free space on each output drive. If the results may not fit, it says how much each drive needs at most and how much is free, and asks whether to go on: the sizes are upper limits (the size of the originals, the full size of an extracted CHD or CSO, twice a disc in a ZIP or 7z, which is unpacked first), and compressed files usually take much less. A conversion that runs out of space stops with an error and leaves no partial file.
+
 New formats are added to the code as a "converter" (accepted extensions, description of each file, output name and the conversion itself, in `tabs.go`), which gets a tab like the others.
 
 ## How it works

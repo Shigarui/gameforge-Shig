@@ -1605,6 +1605,18 @@ func (u *ui) startMerge() {
 	}
 
 	opt := merge.Options{Keys: u.keys, Compress: u.compressing(), Verify: !u.cfg.SkipVerify}
+	need := map[string]int64{}
+	for _, g := range games {
+		sel := selected[g]
+		dir := outDir
+		if dir == "" {
+			dir = filepath.Dir(sel[0].Path)
+		}
+		need[dir] += merge.MaxSize(sel, opt.Compress)
+	}
+	if !enoughSpace(need) {
+		return
+	}
 	for _, l := range compressionLevels {
 		if l.name == u.cfg.Level {
 			opt.Level = l.level

@@ -23,6 +23,8 @@ Arquivos arrastados para a janela (ou pastas, com as subpastas quando **Incluir 
 
 Nas abas de conversão, a lista tem as colunas **Plataforma** (detectada pelo conteúdo do disco), **Detalhes** e **Status**: ao clicar em converter, cada linha mostra "Na fila", "Convertendo 43%", "Verificando 80%" e, no fim, o tamanho do resultado e quanto diminuiu, ou o motivo de um erro ("⏭ já existe", "✗ …", "■ cancelado"). Cada arquivo tem uma caixa de marcação; a caixa no cabeçalho da coluna **Arquivo** marca todos os arquivos, ou desmarca todos quando todos estão marcados, e mostra um traço quando só alguns estão.
 
+Antes de converter, em todas as abas, o app confere o espaço livre em cada disco de saída. Se os resultados talvez não caibam, ele diz quanto cada disco precisa no máximo e quanto está livre, e pergunta se deve continuar: os tamanhos são limites máximos (o tamanho dos originais, o tamanho completo de um CHD ou CSO extraído, o dobro de um disco num ZIP ou 7z, que é descompactado antes), e arquivos comprimidos costumam ocupar bem menos. Uma conversão que fica sem espaço para com um erro e não deixa arquivo pela metade.
+
 Novos formatos entram no código como um "conversor" (extensões aceitas, descrição de cada arquivo, nome de saída e a conversão em si, em `tabs.go`), que ganha uma aba igual às outras.
 
 ## Como funciona
