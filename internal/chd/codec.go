@@ -104,9 +104,53 @@ type compressor struct {
 	codecs      []uint32 // the header's codecs, in order
 	hunkBytes   int
 	def         deflater
-	cdBuf       []byte
 	flac        flacEncoder
 	left, right []int32
+	cd          cdParts
+}
+
+// cdParts is a hunk prepared once for the CD codecs, which all store the
+// subcode the same way.
+type cdParts struct {
+	ready   bool
+	flags   []byte // a bit per frame: sync header and parity removed
+	sectors []byte // the sectors, with those removed
+	subcode []byte // the subcode, compressed with deflate
+	data    bool   // every frame starts with a sync header
+}
+
+// splitCD prepares c.cd for hunk.
+func (c *compressor) splitCD(hunk []byte) *cdParts {
+	p := &c.cd
+	if p.ready {
+		return p
+	}
+	frames, eccBytes, _ := cdHeader(len(hunk))
+	if cap(p.sectors) < frames*SectorSize {
+		p.sectors = make([]byte, frames*SectorSize)
+	}
+	p.sectors = p.sectors[:frames*SectorSize]
+	p.flags = make([]byte, eccBytes)
+	subcode := make([]byte, 0, frames*SubcodeSize)
+	p.data = true
+	for f := range frames {
+		frame := hunk[f*FrameSize:]
+		sector := p.sectors[f*SectorSize : (f+1)*SectorSize]
+		copy(sector, frame[:SectorSize])
+		subcode = append(subcode, frame[SectorSize:FrameSize]...)
+		if !bytes.Equal(sector[:12], syncHeader[:]) {
+			p.data = false
+			continue
+		}
+		if eccVerify(sector) {
+			p.flags[f/8] |= 1 << (f % 8)
+			clear(sector[:12])
+			eccClear(sector)
+		}
+	}
+	p.subcode = c.def.compress(subcode)
+	p.ready = true
+	return p
 }
 
 // compressCDFLAC implements the cdfl codec: the sectors as 16-bit
@@ -119,7 +163,6 @@ func (c *compressor) compressCDFLAC(hunk []byte) []byte {
 		c.left, c.right = make([]int32, n), make([]int32, n)
 	}
 	left, right := c.left[:n], c.right[:n]
-	subcode := make([]byte, 0, frames*SubcodeSize)
 	for f := range frames {
 		frame := hunk[f*FrameSize:]
 		for i := range SectorSize / 4 {
@@ -127,10 +170,9 @@ func (c *compressor) compressCDFLAC(hunk []byte) []byte {
 			left[f*SectorSize/4+i] = int32(int16(uint16(s[0])<<8 | uint16(s[1])))
 			right[f*SectorSize/4+i] = int32(int16(uint16(s[2])<<8 | uint16(s[3])))
 		}
-		subcode = append(subcode, frame[SectorSize:FrameSize]...)
 	}
 	out := c.flac.encode(left, right, flacBlockSize(frames*SectorSize, SectorSize))
-	return append(out, c.def.compress(subcode)...)
+	return append(out, c.splitCD(hunk).subcode...)
 }
 
 func decompressCDFLAC(src, dst []byte) error {
@@ -184,6 +226,7 @@ func decompressFLAC(src, dst []byte) error {
 func (c *compressor) compress(hunk []byte) ([]byte, uint8, error) {
 	var best []byte
 	bestType := uint8(compNone)
+	c.cd.ready = false
 	for i, codec := range c.codecs {
 		var out []byte
 		var err error
@@ -195,6 +238,11 @@ func (c *compressor) compress(hunk []byte) ([]byte, uint8, error) {
 		case codecCDLZMA, codecCDZlib:
 			out, err = c.compressCD(hunk, codec)
 		case codecCDFLAC:
+			// Data sectors are not audio: FLAC never wins on them, and it
+			// is the slowest codec.
+			if c.splitCD(hunk).data {
+				continue
+			}
 			out = c.compressCDFLAC(hunk)
 		default:
 			continue
@@ -230,24 +278,11 @@ func cdHeader(hunkBytes int) (frames, eccBytes, lenBytes int) {
 // LZMA or deflate, followed by the subcode compressed with deflate. It
 // returns nil when the sector data does not fit the length field.
 func (c *compressor) compressCD(hunk []byte, codec uint32) ([]byte, error) {
-	frames, eccBytes, lenBytes := cdHeader(len(hunk))
-	if cap(c.cdBuf) < len(hunk) {
-		c.cdBuf = make([]byte, len(hunk))
-	}
-	buf := c.cdBuf[:len(hunk)]
+	_, eccBytes, lenBytes := cdHeader(len(hunk))
+	p := c.splitCD(hunk)
+	sectors := p.sectors
 	out := make([]byte, eccBytes+lenBytes, len(hunk))
-	sectors, subcode := buf[:frames*SectorSize], buf[frames*SectorSize:]
-	for f := range frames {
-		frame := hunk[f*FrameSize:]
-		sector := sectors[f*SectorSize : (f+1)*SectorSize]
-		copy(sector, frame[:SectorSize])
-		copy(subcode[f*SubcodeSize:(f+1)*SubcodeSize], frame[SectorSize:FrameSize])
-		if bytes.Equal(sector[:12], syncHeader[:]) && eccVerify(sector) {
-			out[f/8] |= 1 << (f % 8)
-			clear(sector[:12])
-			eccClear(sector)
-		}
-	}
+	copy(out, p.flags)
 	var base []byte
 	var err error
 	if codec == codecCDLZMA {
@@ -265,7 +300,7 @@ func (c *compressor) compressCD(hunk []byte, codec uint32) ([]byte, error) {
 		out[eccBytes+k] = byte(len(base) >> (8 * (lenBytes - 1 - k)))
 	}
 	out = append(out, base...)
-	return append(out, c.def.compress(subcode)...), nil
+	return append(out, p.subcode...), nil
 }
 
 // decompress decodes a hunk stored with the given codec into dst.

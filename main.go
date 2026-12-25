@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -54,7 +55,9 @@ type ui struct {
 	keysEntry   *TEntryWidget
 	keysStatus  *TLabelWidget
 	langBox     *TComboboxWidget
-	updateNote  *TLabelWidget // the notice of a new version, in the top row
+	updateNote  *TLabelWidget  // the notice of a new version, in the top row
+	updateBtn   *TButtonWidget // installs the new version, next to the notice
+	restart     string         // the program to start once the window is closed
 	themeBox    *TComboboxWidget
 	compress    *TCheckbuttonWidget
 	compressVar *VariableOpt
@@ -137,11 +140,8 @@ func main() {
 	App.IconPhoto(DefaultIcon(), NewPhoto(Data(icon.Render(48))), NewPhoto(Data(icon.Render(32))),
 		NewPhoto(Data(icon.Render(16))))
 	u.restoreWindow()
-	WmProtocol(App, WM_DELETE_WINDOW, Command(func() {
-		u.saveLayout()
-		u.cfg.Save() // a failure cannot be shown any more
-		Destroy(App)
-	}))
+	WmProtocol(App, WM_DELETE_WINDOW, Command(u.quit))
+	cleanupUpdate()
 
 	// Dropping a folder behaves like "Open folder": it replaces the list.
 	// Each dropped file goes to the tab of its format.
@@ -161,6 +161,9 @@ func main() {
 	App.Wait()
 	if u.cancelMerge != nil {
 		u.cancelMerge()
+	}
+	if u.restart != "" {
+		exec.Command(u.restart).Start()
 	}
 }
 
@@ -348,9 +351,14 @@ func (u *ui) build() {
 	u.themeBox = u.buildThemeBox(top)
 	Grid(u.themeBox, Row(0), Column(4), pad)
 	Grid(top.TButton(Txt(T("btn.about")), Command(u.showAbout)), Row(0), Column(5), pad)
-	u.updateNote = top.TLabel(Foreground(linkColor()), Font("AppLink"))
+	note := top.TFrame()
+	Grid(note, Row(0), Column(0), Sticky("w"))
+	u.updateNote = note.TLabel(Foreground(linkColor()), Font("AppLink"))
 	Bind(u.updateNote, "<Button-1>", Command(u.openUpdatePage))
 	Grid(u.updateNote, Row(0), Column(0), Sticky("w"), pad)
+	u.updateBtn = note.TButton(Txt(T("upd.install")), Command(u.startSelfUpdate))
+	setTooltip(u.updateBtn, T("upd.install.tip"))
+	enable(u.updateBtn, !u.busy)
 	u.showUpdateNote()
 
 	// One tab per platform above the log, with a movable divider.
@@ -1567,6 +1575,9 @@ func (u *ui) setBusy(b bool) {
 	enable(u.onlineBtn, !b)
 	enable(u.checkBtn, !b)
 	enable(u.keysEntry, !b)
+	if u.updateBtn != nil {
+		enable(u.updateBtn, !b)
+	}
 	for _, t := range u.tabs {
 		t.setBusy(u, b)
 	}

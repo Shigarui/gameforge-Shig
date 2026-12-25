@@ -10,7 +10,7 @@
 
 ![The Nintendo Switch tab](docs/images/en/switch.png)
 
-Current version: **2.25.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
+Current version: **2.26.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
 > **New in 2.25: Nintendo 3DS for Azahar.** The ROMs tab compresses 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.cia`) to Z3DS (`.zcci`, `.zcia`…), the format Azahar plays without unpacking, and turns Z3DS files back into plain images for other emulators.
 
@@ -56,7 +56,7 @@ For PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox and more:
 ![The question about updating old lists](docs/images/en/lists-question.png)
 
 - **Keeps your lists fresh**: if you agree, the app looks at startup for the name lists you downloaded that have grown old and asks before updating them. Lists you never used are never downloaded.
-- **Tells you about new versions**, with a link at the top of the window. It asks first, and sends only the app's version and your system, which the project's server counts to know roughly how many people use the app ([what is sent and kept](server/README.md)).
+- **Tells you about new versions**, with a link at the top of the window, and on Windows and Linux updates itself with one click (the download's signature is checked first). It asks first, and sends only the app's version and your system, which the project's server counts to know roughly how many people use the app ([what is sent and kept](server/README.md)).
 - **Remembers where you were**: each tab keeps its own output folder, and the last tab, the window size and the columns come back on the next start.
 - **Renames the RetroArch way**: saves, save states and thumbnails named after a game are renamed with it, and the `.m3u` playlists of games on several discs are updated.
 - **Shows your games**: icons of DS, PSP, GameCube and Xbox games and the labels of Dreamcast discs, right in the lists.

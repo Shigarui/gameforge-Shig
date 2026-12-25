@@ -63,6 +63,9 @@ type Config struct {
 	WiiKeyPath string `json:"wii_key_path,omitempty"`
 	// RvzChunk is the RVZ block size in KiB (0: 128).
 	RvzChunk int `json:"rvz_chunk_kib,omitempty"`
+	// RvzLevel is the RVZ compression level: "max" (default, also when
+	// empty) or "fast".
+	RvzLevel string `json:"rvz_level,omitempty"`
 	// SevenZipDelete removes the original files after their 7z archive is
 	// written and verified.
 	SevenZipDelete bool `json:"sevenzip_delete,omitempty"`

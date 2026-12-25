@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"runtime"
 	"slices"
 	"time"
@@ -9,6 +11,7 @@ import (
 	. "modernc.org/tk9.0"
 
 	"romsmith/internal/config"
+	"romsmith/internal/i18n"
 	"romsmith/internal/update"
 )
 
@@ -16,7 +19,9 @@ import (
 // weekly or monthly: the user is asked once, and can change it or check at
 // once in the About window. It asks the project's server, which counts the
 // check (server/README.md), else GitHub. Only the app's version and the
-// system are sent; nothing is downloaded or installed.
+// system are sent; nothing is downloaded or installed unless the user
+// clicks Update now, which installs the new version (see internal/update)
+// and restarts.
 
 // updateConsent is the version of the question about the check: 2 since
 // the check goes to the project's server and is counted. Who said yes to an
@@ -151,12 +156,108 @@ func (u *ui) showUpdateNote() {
 	if u.updateNote == nil {
 		return
 	}
-	if update.Newer(u.cfg.UpdateLatest, appVersion) {
+	newer := update.Newer(u.cfg.UpdateLatest, appVersion)
+	if newer {
 		u.updateNote.Configure(Txt(T("upd.note", u.cfg.UpdateLatest)), Cursor("hand2"))
 		setTooltip(u.updateNote, u.updatePage())
 	} else {
 		u.updateNote.Configure(Txt(""), Cursor(""))
 	}
+	// The button only where the program can replace itself (not on macOS,
+	// nor in a folder it cannot write).
+	if _, err := update.Executable(); newer && err == nil {
+		Grid(u.updateBtn, Row(0), Column(1), Sticky("w"), Padx("1m"))
+	} else {
+		GridForget(u.updateBtn.Window)
+	}
+}
+
+// startSelfUpdate asks, then installs the newest version found and offers
+// to restart.
+func (u *ui) startSelfUpdate() {
+	v := u.cfg.UpdateLatest
+	exe, err := update.Executable()
+	if u.busy || err != nil || !update.Newer(v, appVersion) {
+		return
+	}
+	if MessageBox(Parent(App), Icon("question"), Type("yesno"), Title(T("app.title")),
+		Msg(T("upd.install.ask", v)), Detail(T("upd.install.detail"))) != "yes" {
+		return
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	u.cancelMerge = cancel
+	u.setBusy(true)
+	enable(u.cancelBtn, true)
+	u.logf("upd.install.start", v)
+	go func() {
+		defer u.recoverPanic()
+		defer cancel()
+		err := update.Install(ctx, v, exe, func(done, total int64) {
+			totalText := "?"
+			if total > 0 {
+				u.setProgress(float64(done) / float64(total))
+				totalText = humanSize(total)
+			}
+			u.setStatus(T("upd.install.status", v, humanSize(done), totalText))
+		})
+		var result i18n.Message
+		switch {
+		case ctx.Err() != nil:
+			result = i18n.M("log.cancelled")
+		case err != nil:
+			result = i18n.M("upd.install.failed", err)
+		default:
+			result = i18n.M("upd.install.done", v)
+		}
+		u.println(result)
+		u.setProgress(0)
+		u.setStatus(result.String())
+		ok := err == nil && ctx.Err() == nil
+		onGUI(func() {
+			u.flush()
+			u.cancelMerge = nil
+			enable(u.cancelBtn, false)
+			u.setBusy(false)
+			if !ok {
+				return
+			}
+			GridForget(u.updateBtn.Window)
+			if MessageBox(Parent(App), Icon("info"), Type("yesno"), Title(T("app.title")),
+				Msg(T("upd.install.restart", v))) == "yes" {
+				u.restart = exe
+				u.quit()
+			}
+		})
+	}()
+}
+
+// quit saves the settings and closes the window.
+func (u *ui) quit() {
+	u.saveLayout()
+	u.cfg.Save() // a failure cannot be shown any more
+	Destroy(App)
+}
+
+// cleanupUpdate removes the program an update replaced. On Windows that
+// works only once the previous program has exited, which may take a moment
+// after it started this one.
+func cleanupUpdate() {
+	exe, err := os.Executable()
+	if err != nil {
+		return
+	}
+	if exe, err = filepath.EvalSymlinks(exe); err != nil {
+		return
+	}
+	go func() {
+		for range 10 {
+			update.Cleanup(exe)
+			if _, err := os.Stat(exe + ".old"); err != nil {
+				return
+			}
+			time.Sleep(time.Second)
+		}
+	}()
 }
 
 // updatePage is the web page of the newest version found.

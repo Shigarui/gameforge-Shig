@@ -135,8 +135,14 @@ import (
 // and CIA files to Z3DS (.zcci, .zcxi, .z3dsx, .zcia), Azahar's format,
 // and decompresses them; the rows show each game's icon, code and title,
 // and Rename names them from No-Intro's 3DS lists by their product code.
-// The app is named Romsmith since 2.25.0.
-const appVersion = "2.25.0"
+// The app is named Romsmith since 2.25.0. 2.26.0 offers a Fast RVZ
+// compression level next to Maximum (the default), 2 to 4 times faster, and
+// picks the RVZ block size from a list; CD CHDs are made about 40% faster,
+// as FLAC is no longer tried on hunks of data sectors. On Windows and Linux
+// the app updates itself with Update now: it downloads the release's archive,
+// checks its checksum against SHA256SUMS.txt, signed with the project's
+// Ed25519 key (tools/sign), replaces its program file and restarts.
+const appVersion = "2.26.0"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL

@@ -218,6 +218,19 @@ var (
 	rvzChunk  = 128
 )
 
+// rvzLevels are the RVZ compression levels offered, in the selector's
+// order; the config holds the name ("max" by default).
+var rvzLevels = []struct {
+	name, key string
+	level     zstd.EncoderLevel
+}{
+	{"max", "opt.rvz_level_max", zstd.SpeedBestCompression},
+	{"fast", "opt.rvz_level_fast", zstd.SpeedBetterCompression},
+}
+
+// rvzLevel is the chosen RVZ compression level.
+var rvzLevel = zstd.SpeedBestCompression
+
 func chunkLabel(kib int) string {
 	if kib >= 1024 {
 		return strconv.Itoa(kib/1024) + " MiB"
@@ -274,7 +287,7 @@ func describeWBFS(it *convItem) {
 // RVZ, Dolphin's format.
 func compressRVZ(ctx context.Context, u *ui, it *convItem, out string, verify bool,
 	progress func(bool, int64, int64)) (int64, int64, error) {
-	opt := rvz.Options{Level: zstd.SpeedBestCompression, CommonKeys: wiiKeys, ChunkSize: rvzChunk << 10}
+	opt := rvz.Options{Level: rvzLevel, CommonKeys: wiiKeys, ChunkSize: rvzChunk << 10}
 	prog := func(done, total int64) { progress(false, done, total) }
 	var res *rvz.Result
 	var err error
@@ -317,27 +330,45 @@ func compressRVZ(ctx context.Context, u *ui, it *convItem, out string, verify bo
 }
 
 // rvzOptions are the Discs tab's options for GameCube and Wii discs: the
-// RVZ block size and the Wii common key.
+// RVZ block size, the compression level and the Wii common key.
 func rvzOptions(u *ui, parent *TFrameWidget) []Widget {
 	rvzChunk = 128
 	if slices.Contains(rvzChunks, u.cfg.RvzChunk) {
 		rvzChunk = u.cfg.RvzChunk
 	}
-	v := Variable(strconv.Itoa(rvzChunk))
-	widgets := []Widget{parent.TLabel(Txt(T("opt.rvz_row"))), parent.TLabel(Txt(T("opt.rvz_chunk")))}
-	for _, kib := range rvzChunks {
+	var sizes []string
+	chunkSel := 0
+	for i, kib := range rvzChunks {
 		text := chunkLabel(kib)
 		if kib == 128 {
 			text = T("opt.rvz_chunk_default", text)
 		}
-		rb := parent.TRadiobutton(Txt(text), v, Value(strconv.Itoa(kib)), Command(func() {
-			rvzChunk, _ = strconv.Atoi(v.Get())
-			u.cfg.RvzChunk = rvzChunk
-			u.saveConfig()
-		}))
-		setTooltip(rb, T("opt.rvz_chunk.tip"))
-		widgets = append(widgets, rb)
+		sizes = append(sizes, text)
+		if kib == rvzChunk {
+			chunkSel = i
+		}
 	}
+	widgets := []Widget{parent.TLabel(Txt(T("opt.rvz_row")))}
+	widgets = append(widgets, choice(parent, T("opt.rvz_chunk"), T("opt.rvz_chunk.tip"), sizes, chunkSel, func(i int) {
+		rvzChunk = rvzChunks[i]
+		u.cfg.RvzChunk = rvzChunk
+		u.saveConfig()
+	})...)
+
+	var levels []string
+	levelSel := 0
+	for i, l := range rvzLevels {
+		levels = append(levels, T(l.key))
+		if l.name == u.cfg.RvzLevel {
+			levelSel = i
+		}
+	}
+	rvzLevel = rvzLevels[levelSel].level
+	widgets = append(widgets, choice(parent, T("opt.rvz_level"), T("opt.rvz_level.tip"), levels, levelSel, func(i int) {
+		rvzLevel = rvzLevels[i].level
+		u.cfg.RvzLevel = rvzLevels[i].name
+		u.saveConfig()
+	})...)
 	widgets = append(widgets, parent.TLabel(Txt("   ")))
 	label := parent.TLabel(Txt(T("opt.wii_key")))
 	wiiStatus = parent.TLabel()
@@ -360,4 +391,23 @@ func rvzOptions(u *ui, parent *TFrameWidget) []Widget {
 	setTooltip(wiiStatus, T("opt.wii_key.tip"))
 	u.showWiiKey()
 	return append(widgets, label, wiiStatus, browse)
+}
+
+// choice returns a label and a read-only combobox of options, with sel
+// selected; changed receives the index chosen.
+func choice(parent *TFrameWidget, label, tip string, options []string, sel int, changed func(int)) []Widget {
+	width := 0
+	for _, o := range options {
+		width = max(width, len([]rune(o)))
+	}
+	l := parent.TLabel(Txt(label))
+	box := parent.TCombobox(State("readonly"), Values(tclList(options)), Width(width+2))
+	box.Current(sel)
+	Bind(box, "<<ComboboxSelected>>", Command(func() {
+		i, _ := strconv.Atoi(box.Current(nil))
+		changed(i)
+	}))
+	setTooltip(l, tip)
+	setTooltip(box, tip)
+	return []Widget{l, box}
 }

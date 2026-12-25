@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release gets fixes. The app can tell you about new versions (About window).
+Only the latest release gets fixes. The app can tell you about new versions (About window) and, on Windows and Linux, install them when you click **Update now**. It installs only an archive whose checksum is listed in the release's `SHA256SUMS.txt` and whose signature (`SHA256SUMS.txt.sig`, Ed25519) matches the public key built into the app; the private key is kept by the maintainer, outside the repository.
 
 ## Reporting a problem
 

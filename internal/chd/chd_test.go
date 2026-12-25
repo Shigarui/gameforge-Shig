@@ -373,3 +373,50 @@ func ConvertCue(ctx context.Context, cuePath, outPath string, opt Options) (*Res
 	}
 	return convertTracks(ctx, tracks, outPath, opt)
 }
+
+// An audio hunk is compressed with FLAC; a hunk of data sectors does not try
+// FLAC; both come back unchanged.
+func TestCDCodecChoice(t *testing.T) {
+	const frames = 8
+	codecs := []uint32{codecCDLZMA, codecCDZlib, codecCDFLAC}
+	audio := make([]byte, frames*FrameSize)
+	data := make([]byte, frames*FrameSize)
+	for f := range frames {
+		a := audio[f*FrameSize:]
+		for i := range SectorSize / 4 {
+			v := int16(12000 * math.Sin(float64(f*SectorSize/4+i)/20))
+			a[4*i], a[4*i+1], a[4*i+2], a[4*i+3] = byte(v>>8), byte(v), byte(v>>8), byte(v)
+		}
+		s := data[f*FrameSize : f*FrameSize+SectorSize]
+		copy(s, syncHeader[:])
+		s[12], s[13], s[14], s[15] = 0, 2, byte(f), 1
+		for i := 16; i < 2064; i++ {
+			s[i] = byte(i * f)
+		}
+		eccGenerate(s)
+	}
+	for _, tc := range []struct {
+		name string
+		hunk []byte
+		flac bool
+	}{{"audio", audio, true}, {"data", data, false}} {
+		c := &compressor{codecs: codecs, hunkBytes: len(tc.hunk)}
+		out, typ, err := c.compress(tc.hunk)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := typ == compType0+2; got != tc.flac {
+			t.Errorf("%s: compression type %d, FLAC %v, want %v", tc.name, typ, got, tc.flac)
+		}
+		if c.cd.data == tc.flac {
+			t.Errorf("%s: seen as data %v", tc.name, c.cd.data)
+		}
+		back := make([]byte, len(tc.hunk))
+		if err := decompress(codecs[typ-compType0], out, back); err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if !bytes.Equal(back, tc.hunk) {
+			t.Errorf("%s: hunk changed", tc.name)
+		}
+	}
+}

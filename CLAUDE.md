@@ -18,6 +18,7 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 ## Layout
 
 - Package main: one file per tab or feature. `tabs.go` holds the generic conversion-tab framework (`converter`); the tabs are `chd.go`, `xbox.go`, `rvz.go`, `ciso.go` and `sevenz.go`. Renaming lives in `rename.go` (Switch), `discrename.go` (Redump) and `romrename.go` (No-Intro). `main.go` holds the window, the Switch tab and the dialogs, `about.go` holds `appVersion`.
+- `tools/sign`: signs a release's `SHA256SUMS.txt` for self-update (`internal/update`).
 - `internal/`: the formats (`chd`, `rvz`, `xiso`, `ciso`, `sevenzip`, `nsz`, `nx`, `merge`, `z3ds`), game data (`discinfo`, `ctr`, `redump`, `nointro`, `datfile`, `titledb`), `config` (`config.json`) and `i18n`.
 - `internal/i18n/messages.go`: every user-visible string, in five languages in this order: English, Portuguese, German, French, Spanish. A string used without arguments must not contain `%`.
 
@@ -38,8 +39,8 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
    - Linux: `romsmith-X.Y.Z-linux-amd64.tar.gz` with `romsmith`, mode 755.
    - macOS: `romsmith-X.Y.Z-macos-arm64.tar.gz` and `romsmith-X.Y.Z-macos-amd64.tar.gz` with `romsmith`, mode 755.
    - All, inside a `romsmith-X.Y.Z/` folder: README.md, README.pt-BR.md, `docs/GUIDE.md`, `docs/GUIDE.pt-BR.md`, CHANGELOG.md, LICENSE, THIRD_PARTY_LICENSES.txt, `keys/README.txt`.
-   - Also write `SHA256SUMS.txt`.
-5. Publish with `gh release create vX.Y.Z --repo tschertel/romsmith`, with notes taken from the changelog (downloads, the keys note, what's new). The macOS downloads are marked experimental and untested, with how to get past Gatekeeper (unsigned: System Settings → Privacy & Security → Open Anyway, or `xattr -d com.apple.quarantine romsmith`). The user handles GitHub and `gh` logins.
+   - Also write `SHA256SUMS.txt`, and sign it with `go run ./tools/sign SHA256SUMS.txt`, which writes `SHA256SUMS.txt.sig` with the private key in `~/.romsmith-release/signing.key` (the user's own; never print, copy or commit it). Self-update (2.26.0 and later) refuses a release without a valid signature.
+5. Publish with `gh release create vX.Y.Z --repo tschertel/romsmith`, with `SHA256SUMS.txt.sig` among the assets, with notes taken from the changelog (downloads, the keys note, what's new). The macOS downloads are marked experimental and untested, with how to get past Gatekeeper (unsigned: System Settings → Privacy & Security → Open Anyway, or `xattr -d com.apple.quarantine romsmith`). The user handles GitHub and `gh` logins.
 
 ## Hard rules
 
