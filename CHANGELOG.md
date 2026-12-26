@@ -2,6 +2,14 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.27.0] - 2026-12-26
+
+### Added
+- Before converting, every tab checks the free space on the drives the results go to. When they may not fit, a warning shows what each drive needs and has free, and asks whether to go on. The estimate is an upper limit: the size of the input when compressing, the size in the header when extracting a CHD or CSO, and twice the size for a disc inside a ZIP or 7z, which is unpacked first.
+
+### Changed
+- The READMEs open with what sets Romsmith apart, such as renaming CHD, ZIP and 7z files without unpacking them.
+
 ## [2.26.0] - 2026-12-25
 
 ### Added
@@ -428,6 +436,7 @@ All notable changes to Romsmith. The format follows [Keep a Changelog](https://k
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.27.0]: https://github.com/tschertel/romsmith/releases/tag/v2.27.0
 [2.26.0]: https://github.com/tschertel/romsmith/releases/tag/v2.26.0
 [2.25.0]: https://github.com/tschertel/romsmith/releases/tag/v2.25.0
 [2.24.3]: https://github.com/tschertel/romsmith/releases/tag/v2.24.3
