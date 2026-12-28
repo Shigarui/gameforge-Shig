@@ -84,6 +84,9 @@ func (u *ui) showRedumpStatus() {
 		}
 		consoles = T("redump.all_but", strings.Join(lack, ", "))
 	}
+	if len(have) > 4 && len(have) < len(redump.Platforms)-2 {
+		consoles = T("redump.count", len(have), len(redump.Platforms))
+	}
 	var text string
 	switch {
 	case len(have) > 0 && time.Since(db.Oldest()) > redumpMaxAge:
@@ -298,11 +301,12 @@ func discName(ctx context.Context, u *ui, db *redump.DB, it *convItem) (string, 
 	if err != nil {
 		return "", i18n.M("drename.skip_error", base, err)
 	}
-	if info.Serial == "" && info.Title == "" {
+	_, listed := redump.Files[info.Platform]
+	if info.Serial == "" && info.Title == "" && !listed {
 		return "", i18n.M("drename.skip_nocode", base)
 	}
 	var ambiguous []string
-	if _, listed := redump.Files[info.Platform]; listed && db.Has(info.Platform) && info.Serial != "" {
+	if listed && db.Has(info.Platform) {
 		track, closeTrack := discTracks(ctx, u, it, base)
 		track.Regions, track.Rev = info.Regions, -1
 		if info.Platform == discinfo.GameCube || info.Platform == discinfo.Wii {
@@ -311,6 +315,10 @@ func discName(ctx context.Context, u *ui, db *redump.DB, it *convItem) (string, 
 			}
 		}
 		name, amb, err := db.Match(info.Platform, info.Serial, track)
+		if err == nil && name == "" && len(amb) == 0 {
+			// No code, or one that is not listed.
+			name, err = db.MatchData(info.Platform, track)
+		}
 		closeTrack()
 		if err != nil {
 			if ctx.Err() != nil {
@@ -344,7 +352,7 @@ func discName(ctx context.Context, u *ui, db *redump.DB, it *convItem) (string, 
 	case !db.Has(info.Platform):
 		return "", i18n.M("drename.skip_nodb", base, info.Platform)
 	case info.Serial == "":
-		return "", i18n.M("drename.skip_nocode", base)
+		return "", i18n.M("drename.skip_nodata", base, info.Platform)
 	}
 	return "", i18n.M("drename.skip_unknown", base, info.Serial)
 }
@@ -364,6 +372,10 @@ func discTracks(ctx context.Context, u *ui, it *convItem, name string) (redump.T
 		return redump.Track{
 			Size: d.Size,
 			CRC:  func(n int) (uint32, error) { return d.CRC(ctx, n, progress) },
+			Split: &redump.Track{
+				Size: d.SplitSize,
+				CRC:  func(n int) (uint32, error) { return d.SplitCRC(ctx, n, progress) },
+			},
 		}, func() { d.Close() }
 	}
 	if isXboxPlatform(it.platform) && !isXboxDump(it.path) {

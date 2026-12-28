@@ -152,23 +152,24 @@ func scaleTo(src image.Image, w, h int) image.Image {
 	return dst
 }
 
-// loadIconLater queues an item's slow icon, read in the background one at
-// a time; the lists are shown again as the icons come in.
-func (u *ui) loadIconLater(it *convItem) {
-	u.iconMu.Lock()
-	u.iconJobs = append(u.iconJobs, it)
-	run := !u.iconRunning
-	u.iconRunning = true
-	u.iconMu.Unlock()
+// loadLater queues what is slow to read of an item (see convItem.later),
+// read in the background one at a time; the lists are shown again as the
+// results come in.
+func (u *ui) loadLater(it *convItem) {
+	u.laterMu.Lock()
+	u.laterJobs = append(u.laterJobs, it)
+	run := !u.laterRunning
+	u.laterRunning = true
+	u.laterMu.Unlock()
 	if run {
-		go u.readIcons()
+		go u.readLater()
 	}
 }
 
-func (u *ui) readIcons() {
+func (u *ui) readLater() {
 	type found struct {
-		it   *convItem
-		icon []byte
+		it    *convItem
+		apply func()
 	}
 	var batch []found
 	last := time.Now()
@@ -180,7 +181,7 @@ func (u *ui) readIcons() {
 			// Only lists that still hold an item are shown again.
 			tabs := map[*convTab]bool{}
 			for _, f := range b {
-				f.it.icon = f.icon
+				f.apply()
 				if slices.Contains(f.it.tab.items, f.it) {
 					tabs[f.it.tab] = true
 				}
@@ -191,20 +192,20 @@ func (u *ui) readIcons() {
 		})
 	}
 	for {
-		u.iconMu.Lock()
-		if len(u.iconJobs) == 0 {
-			u.iconRunning = false
-			u.iconMu.Unlock()
+		u.laterMu.Lock()
+		if len(u.laterJobs) == 0 {
+			u.laterRunning = false
+			u.laterMu.Unlock()
 			if len(batch) > 0 {
 				show()
 			}
 			return
 		}
-		it := u.iconJobs[0]
-		u.iconJobs = u.iconJobs[1:]
-		u.iconMu.Unlock()
-		if icon := it.iconLater(); icon != nil {
-			batch = append(batch, found{it, icon})
+		it := u.laterJobs[0]
+		u.laterJobs = u.laterJobs[1:]
+		u.laterMu.Unlock()
+		if apply := it.later(); apply != nil {
+			batch = append(batch, found{it, apply})
 		}
 		if len(batch) > 0 && time.Since(last) > 500*time.Millisecond {
 			show()

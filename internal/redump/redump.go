@@ -27,19 +27,27 @@ const FileName = "redump.cache"
 const Source = "github.com/libretro/libretro-database (Redump, CC BY-SA 4.0)"
 
 // Platforms lists the platforms with a database, in display order.
-var Platforms = []string{"PS1", "PS2", "PSP", "Saturn", "Sega CD", "Dreamcast", "GameCube", "Wii", "Xbox"}
+var Platforms = []string{"PS1", "PS2", "PSP", "Saturn", "Sega CD", "Dreamcast", "GameCube", "Wii", "Xbox",
+	"Xbox 360", "PS3", "PC Engine CD", "Neo Geo CD", "3DO", "CD-i", "Amiga CD32"}
 
 // Files names the database of each platform (as discinfo names them).
 var Files = map[string]string{
-	"PS1":       "Sony - PlayStation",
-	"PS2":       "Sony - PlayStation 2",
-	"PSP":       "Sony - PlayStation Portable",
-	"Dreamcast": "Sega - Dreamcast",
-	"Saturn":    "Sega - Saturn",
-	"Sega CD":   "Sega - Mega-CD - Sega CD",
-	"GameCube":  "Nintendo - GameCube",
-	"Wii":       "Nintendo - Wii",
-	"Xbox":      "Microsoft - Xbox",
+	"PS1":          "Sony - PlayStation",
+	"PS3":          "Sony - PlayStation 3",
+	"Xbox 360":     "Microsoft - Xbox 360",
+	"PC Engine CD": "NEC - PC Engine CD - TurboGrafx-CD",
+	"Neo Geo CD":   "SNK - Neo Geo CD",
+	"3DO":          "The 3DO Company - 3DO",
+	"CD-i":         "Philips - CD-i",
+	"Amiga CD32":   "Commodore - CD32",
+	"PS2":          "Sony - PlayStation 2",
+	"PSP":          "Sony - PlayStation Portable",
+	"Dreamcast":    "Sega - Dreamcast",
+	"Saturn":       "Sega - Saturn",
+	"Sega CD":      "Sega - Mega-CD - Sega CD",
+	"GameCube":     "Nintendo - GameCube",
+	"Wii":          "Nintendo - Wii",
+	"Xbox":         "Microsoft - Xbox",
 }
 
 // Game is a disc in a database.
@@ -86,6 +94,8 @@ func (db *DB) build() {
 		m := map[string][]int{}
 		for i, g := range l.Games {
 			for _, c := range g.Codes {
+				// Again, for a cache saved with an older Code.
+				c = Code(p, c)
 				m[c] = append(m[c], i)
 			}
 		}
@@ -101,17 +111,20 @@ func (db *DB) Has(platform string) bool {
 var (
 	sonyCode     = regexp.MustCompile(`^([A-Z]{4})[-_ ]?(\d{3})\.?(\d{2})`)
 	nintendoCode = regexp.MustCompile(`(?:DOL|RVL)-([A-Z0-9]{4})`)
+	segaMaker    = regexp.MustCompile(`^(?:MK([0-9])|T0+([1-9]))`)
 	nonAlnum     = regexp.MustCompile(`[^A-Z0-9]+`)
 )
 
 // Code normalizes a product code for comparison: Sony codes become their
 // letters and five digits (SLES-01324/P → SLES01324), Nintendo codes the
 // four-letter game ID (DL-DOL-GALE-USA or GALE01 → GALE), others their
-// letters and digits (T-46603D-50 → T46603D50).
+// letters and digits (T-46603D-50 → T46603D50). Sega's own codes lose
+// their "MK", which the discs state and Redump often leaves out (MK-81019
+// → 81019), and the others the zeros after the "T" (T-01304H → T1304H).
 func Code(platform, s string) string {
 	s = strings.ToUpper(strings.TrimSpace(s))
 	switch platform {
-	case "PS1", "PS2", "PSP":
+	case "PS1", "PS2", "PS3", "PSP":
 		if m := sonyCode.FindStringSubmatch(s); m != nil {
 			return m[1] + m[2] + m[3]
 		}
@@ -122,12 +135,22 @@ func Code(platform, s string) string {
 		if len(s) == 6 || len(s) == 4 {
 			return s[:4]
 		}
+	case "Saturn", "Sega CD", "Dreamcast":
+		s = nonAlnum.ReplaceAllString(s, "")
+		if m := segaMaker.FindStringSubmatch(s); m != nil {
+			if m[1] != "" {
+				return s[len("MK"):]
+			}
+			return "T" + strings.TrimLeft(s[1:], "0")
+		}
+		return s
 	}
 	return nonAlnum.ReplaceAllString(s, "")
 }
 
-// Lookup returns the games of a platform with a product code. Codes that
-// differ only by a suffix (a Sega code with or without "-50") also match.
+// Lookup returns the games of a platform with a product code. If there are
+// none, codes that differ only by a suffix (a Sega code with or without
+// "-50") also match, and then a code the disc states without its "T".
 func (db *DB) Lookup(platform, code string) []Game {
 	if !db.Has(platform) {
 		return nil
@@ -136,16 +159,39 @@ func (db *DB) Lookup(platform, code string) []Game {
 	if key == "" {
 		return nil
 	}
-	l := db.Lists[platform]
-	var out []Game
-	for _, i := range db.index[platform][key] {
-		out = append(out, l.Games[i])
-	}
-	if len(out) > 0 || len(key) < 5 {
+	if out := db.exact(platform, key); len(out) > 0 {
 		return out
 	}
+	if out := db.similar(platform, key); len(out) > 0 {
+		return out
+	}
+	switch platform {
+	case "Saturn", "Sega CD", "Dreamcast":
+		if key[0] >= '1' && key[0] <= '9' {
+			return db.exact(platform, "T"+key)
+		}
+	}
+	return nil
+}
+
+func (db *DB) exact(platform, key string) []Game {
+	var out []Game
+	for _, i := range db.index[platform][key] {
+		out = append(out, db.Lists[platform].Games[i])
+	}
+	return out
+}
+
+// similar returns the games whose code is key with a suffix, or the other
+// way round.
+func (db *DB) similar(platform, key string) []Game {
+	if len(key) < 5 {
+		return nil
+	}
+	l := db.Lists[platform]
+	var out []Game
 	for c, idx := range db.index[platform] {
-		if len(c) >= 5 && (strings.HasPrefix(c, key) || strings.HasPrefix(key, c)) {
+		if len(c) >= 5 && c != key && (strings.HasPrefix(c, key) || strings.HasPrefix(key, c)) {
 			for _, i := range idx {
 				out = append(out, l.Games[i])
 			}

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"romsmith/internal/chd"
+	"romsmith/internal/discinfo"
 	"romsmith/internal/i18n"
 	"romsmith/internal/sevenzip"
 	"romsmith/internal/xiso"
@@ -100,14 +101,126 @@ func archiveDisc(p string) (string, int, int64) {
 	for _, e := range entries {
 		size += e.size
 	}
+	names := make([]string, len(entries))
+	for i, e := range entries {
+		names[i] = e.name
+	}
+	return discImageIn(names), len(entries), size
+}
+
+// discImageIn is the disc image among the names of an archive's files, or "".
+func discImageIn(names []string) string {
 	for _, ext := range discImageExts {
-		for _, e := range entries {
-			if hasExt(e.name, []string{ext}) {
-				return e.name, len(entries), size
+		for _, n := range names {
+			if hasExt(n, []string{ext}) {
+				return n
 			}
 		}
 	}
-	return "", len(entries), size
+	return ""
+}
+
+// findArchiveConsole shows the console of the disc image in a ZIP or 7z,
+// read in the background the first time, as the archive has to be
+// decompressed up to the disc's data.
+func findArchiveConsole(it *convItem) {
+	if it.disc != "" {
+		it.platform = it.disc
+		return
+	}
+	it.later = func() func() {
+		p := archiveConsole(it.path)
+		if p == "" {
+			return nil
+		}
+		return func() { it.disc, it.platform = p, p }
+	}
+}
+
+// probeLimit is how much of an archive is decompressed to find its disc's
+// console: a PC Engine CD starts with a minute of audio (8 MB) or so.
+const probeLimit = 64 << 20
+
+var errProbed = errors.New("probed")
+
+// consoleProbe looks for a console's marks at the start of the files
+// written to it, checking more of them as they come. Writes fail with
+// errProbed once the console is found or probeLimit is reached.
+type consoleProbe struct {
+	buf     []byte // the current file, from its start
+	next    int    // size of buf to check at
+	seen    int
+	console string
+}
+
+func (p *consoleProbe) Write(b []byte) (int, error) {
+	p.buf = append(p.buf, b...)
+	p.seen += len(b)
+	if len(p.buf) >= p.next {
+		p.console = discinfo.FromPrefix(p.buf)
+		p.next = 2 * len(p.buf)
+	}
+	if p.console != "" || p.seen >= probeLimit {
+		return 0, errProbed
+	}
+	return len(b), nil
+}
+
+// end checks what is left of the current file and gets ready for another.
+func (p *consoleProbe) end() {
+	if p.console == "" {
+		p.console = discinfo.FromPrefix(p.buf)
+	}
+	p.buf, p.next = p.buf[:0], 4<<20
+}
+
+// archiveConsole reads the console of the disc image in a ZIP or 7z from
+// the start of its image files, or returns "".
+func archiveConsole(path string) string {
+	p := &consoleProbe{next: 4 << 20}
+	image := func(name string) bool { return hasExt(name, []string{".bin", ".img", ".iso"}) }
+	if hasExt(path, []string{".zip"}) {
+		zr, files, err := openZip(path)
+		if err != nil {
+			return ""
+		}
+		defer zr.Close()
+		for _, f := range files {
+			if !image(f.Name) {
+				continue
+			}
+			r, err := f.Open()
+			if err != nil {
+				return ""
+			}
+			_, err = io.Copy(p, r)
+			r.Close()
+			p.end()
+			if err != nil || p.console != "" {
+				break
+			}
+		}
+		return p.console
+	}
+	// Cancelled if other files of the archive come first and are large.
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	sevenzip.Extract(ctx, path, func(name string, _ int64) io.Writer {
+		p.end()
+		if p.console != "" {
+			cancel()
+		}
+		if !image(name) {
+			return nil
+		}
+		return p
+	}, func(done, _ int64) {
+		if done > 2*probeLimit {
+			cancel()
+		}
+	})
+	p.end()
+	return p.console
 }
 
 // describeDiscArchive tells what disc image a ZIP or 7z holds.
@@ -119,6 +232,7 @@ func describeDiscArchive(it *convItem) {
 	}
 	it.ok, it.kind, it.size = true, "archive", size
 	it.platform = map[bool]string{true: "ZIP", false: "7z"}[hasExt(it.path, []string{".zip"})]
+	findArchiveConsole(it)
 	target := "CHD"
 	if hasExt(inner, []string{".iso"}) && isoTarget != "" {
 		target = strings.ToUpper(isoTarget)
@@ -185,7 +299,7 @@ func convertDiscArchive(ctx context.Context, u *ui, it *convItem, out string, ve
 	sub := &convItem{path: img}
 	describeDisc(sub)
 	switch {
-	case sub.kind == "xiso" || sub.kind == "rvz" || xiso.IsXbox(img):
+	case sub.kind == "xiso" || sub.kind == "rvz" || sub.platform == discinfo.PS3 || xiso.IsXbox(img):
 		return 0, 0, i18n.Errorf("chd.archive_other", path.Base(inner))
 	case !sub.ok:
 		return 0, 0, fmt.Errorf("%s: %s", path.Base(inner), stringOf(sub.detail))

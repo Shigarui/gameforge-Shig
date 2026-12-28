@@ -36,6 +36,14 @@ func isoWith(files map[string]string, sectors int) []byte {
 	return img
 }
 
+// withSystem is an ISO with a volume and system identifier.
+func withSystem(volume, system string) []byte {
+	img := isoWith(nil, 40)
+	copy(img[16*2048+1:], volume)
+	copy(img[16*2048+8:], system)
+	return img
+}
+
 func TestFromISO(t *testing.T) {
 	dir := t.TempDir()
 	write := func(name string, b []byte) string {
@@ -60,6 +68,11 @@ func TestFromISO(t *testing.T) {
 		{"neogeo.iso", isoWith(map[string]string{"IPL.TXT": "x"}, 40), NeoGeoCD, true},
 		{"saturn.iso", saturn, Saturn, true},
 		{"gc.iso", gc, GameCube, false},
+		{"ps3.iso", isoWith(map[string]string{"PS3_DISC.SFB": ".SFB"}, 40), PS3, false},
+		{"cd32.iso", isoWith(map[string]string{"CD32.TM": "x"}, 40), CD32, true},
+		{"cdtv.iso", withSystem("CD001", "CDTV"), CD32, true},
+		{"bridge.iso", withSystem("CD001", "CD-RTOS CD-BRIDGE"), CDi, true},
+		{"cdi.iso", withSystem("CD-I ", "CD-RTOS"), CDi, true},
 		{"other.iso", isoWith(nil, 40), "", true},
 	} {
 		p, cd, err := FromISO(write(c.name, c.img))

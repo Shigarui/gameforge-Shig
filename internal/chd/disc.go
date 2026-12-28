@@ -197,8 +197,10 @@ func (d *Disc) track(n int) (int, bool) {
 	return 0, false
 }
 
-// Size returns the size track n would have as a BIN file (0: the whole
-// image, an ISO for a DVD); ok is false if there is no such track.
+// Size returns the size track n would have as a BIN file, with the pregap
+// stored with it (0: the whole image, an ISO for a DVD); ok is false if
+// there is no such track. A disc made from an ISO of 2048-byte sectors
+// counts as the raw image it was taken from, which databases list.
 func (d *Disc) Size(n int) (int64, bool) {
 	if d.DVD {
 		return d.r.LogicalBytes, n == 0
@@ -208,7 +210,97 @@ func (d *Disc) Size(n int) (int64, bool) {
 		return 0, false
 	}
 	t := d.Tracks[i]
-	return int64(t.Frames) * int64(sectorBytes(t.Type)), true
+	size := sectorBytes(t.Type)
+	if d.cooked(i) {
+		size = SectorSize
+	}
+	return int64(t.stored+t.Frames) * int64(size), true
+}
+
+// cooked tells whether the track at index i holds only the user data of a
+// Mode 1 first track, whose raw sectors can be rebuilt: the rest of them
+// follows from the data and the sector's address.
+func (d *Disc) cooked(i int) bool { return i == 0 && d.Tracks[i].Type == "MODE1" }
+
+// rawSector rebuilds in dst the raw Mode 1 sector lba of the disc.
+func rawSector(dst, data []byte, lba int) {
+	bcd := func(n int) byte { return byte(n/10<<4 | n%10) }
+	lba += 150
+	stored := append([]byte{bcd(lba / 75 / 60), bcd(lba / 75 % 60), bcd(lba % 75)}, data...)
+	decodeECMSector(dst, ecmMode1, stored)
+}
+
+// Frames of the gaps around a data track after an audio track.
+const (
+	dataPregap  = 225 // before the data: 3 seconds
+	audioPregap = 150 // of the audio track after it: 2 seconds
+)
+
+// split finds the frames a data track has in a one-file-per-track image,
+// for a disc made from a single-file image whose CUE sheet leaves out the
+// gaps (as those made from CloneCD images do): there the gap before the
+// data belongs to the track, and the one after it to the next track.
+func (d *Disc) split(n int) (i, frames int, ok bool) {
+	i, ok = d.track(n)
+	if !ok || i == 0 || d.DVD || d.GDROM {
+		return 0, 0, false
+	}
+	t, prev := d.Tracks[i], d.Tracks[i-1]
+	if t.Type == "AUDIO" || sectorBytes(t.Type) != SectorSize || t.Pregap != 0 ||
+		prev.Type != "AUDIO" || prev.Frames < dataPregap {
+		return 0, 0, false
+	}
+	frames = dataPregap + t.Frames
+	if i+1 < len(d.Tracks) {
+		next := d.Tracks[i+1]
+		if next.Pregap != next.stored || next.stored > audioPregap {
+			return 0, 0, false
+		}
+		frames -= audioPregap - next.stored
+	}
+	return i, frames, frames > dataPregap
+}
+
+// SplitSize is Size for the track as a one-file-per-track image cuts it;
+// ok is false if the disc's own cut already is that one.
+func (d *Disc) SplitSize(n int) (int64, bool) {
+	_, frames, ok := d.split(n)
+	return int64(frames) * SectorSize, ok
+}
+
+// SplitCRC is CRC for the track as SplitSize cuts it.
+func (d *Disc) SplitCRC(ctx context.Context, n int, progress func(done, total int64)) (uint32, error) {
+	i, frames, ok := d.split(n)
+	if !ok {
+		return 0, errors.New("chd: no such track")
+	}
+	prev := d.Tracks[i-1]
+	h := crc32.NewIEEE()
+	b := make([]byte, SectorSize)
+	for f := range frames {
+		if f%256 == 0 {
+			if err := ctx.Err(); err != nil {
+				return 0, err
+			}
+			if progress != nil {
+				progress(int64(f), int64(frames))
+			}
+		}
+		at := d.Tracks[i].start + f - dataPregap
+		if f < dataPregap {
+			at = prev.start + prev.Frames - dataPregap + f
+		}
+		if err := d.read(b, int64(at)*FrameSize); err != nil {
+			return 0, err
+		}
+		if f < dataPregap { // stored as audio, big-endian
+			for k := 0; k+1 < len(b); k += 2 {
+				b[k], b[k+1] = b[k+1], b[k]
+			}
+		}
+		h.Write(b)
+	}
+	return h.Sum32(), nil
 }
 
 // CRC computes the CRC-32 of track n as a BIN file (0: the whole image),
@@ -241,23 +333,29 @@ func (d *Disc) CRC(ctx context.Context, n int, progress func(done, total int64))
 	}
 	t := d.Tracks[i]
 	size := sectorBytes(t.Type)
-	b := make([]byte, size)
-	for f := 0; f < t.Frames; f++ {
+	b, raw := make([]byte, size), make([]byte, SectorSize)
+	first, frames := t.start-t.stored, t.stored+t.Frames
+	for f := 0; f < frames; f++ {
 		if f%256 == 0 {
 			if err := ctx.Err(); err != nil {
 				return 0, err
 			}
 			if progress != nil {
-				progress(int64(f), int64(t.Frames))
+				progress(int64(f), int64(frames))
 			}
 		}
-		if err := d.read(b, int64(t.start+f)*FrameSize); err != nil {
+		if err := d.read(b, int64(first+f)*FrameSize); err != nil {
 			return 0, err
 		}
 		if t.Type == "AUDIO" { // stored big-endian; BIN files are little-endian
 			for k := 0; k+1 < len(b); k += 2 {
 				b[k], b[k+1] = b[k+1], b[k]
 			}
+		}
+		if d.cooked(i) {
+			rawSector(raw, b, f)
+			h.Write(raw)
+			continue
 		}
 		h.Write(b)
 	}

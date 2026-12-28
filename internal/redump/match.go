@@ -2,6 +2,7 @@ package redump
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -15,6 +16,9 @@ type Track struct {
 	// disc tells it (GameCube and Wii: 0 for the first release), or -1.
 	Regions []string
 	Rev     int
+	// Split, if set, is the disc cut into tracks another way, tried by
+	// MatchData when the disc's own cut finds nothing.
+	Split *Track
 }
 
 // Match finds the Redump name of a disc from its product code. If several
@@ -25,6 +29,15 @@ func (db *DB) Match(platform, code string, t Track) (name string, ambiguous []st
 	games := distinct(db.Lookup(platform, code))
 	if len(games) == 0 {
 		return "", nil, nil
+	}
+	// Sega's European discs often state the code of the American release;
+	// Redump lists theirs with a suffix (81019 and 81019-50).
+	if len(t.Regions) > 0 && !slices.ContainsFunc(games, func(g Game) bool { return inRegions(g, t.Regions) }) {
+		for _, g := range distinct(db.similar(platform, Code(platform, code))) {
+			if inRegions(g, t.Regions) {
+				games = append(games, g)
+			}
+		}
 	}
 	if n := names(games); len(n) == 1 {
 		return n[0], nil, nil
@@ -42,14 +55,7 @@ func (db *DB) Match(platform, code string, t Track) (name string, ambiguous []st
 		}
 	}
 	if len(t.Regions) > 0 {
-		keep(func(g Game) bool {
-			for _, r := range t.Regions {
-				if strings.Contains(g.Name, "("+r) || strings.Contains(g.Name, ", "+r) {
-					return true
-				}
-			}
-			return false
-		})
+		keep(func(g Game) bool { return inRegions(g, t.Regions) })
 	}
 	if t.Rev >= 0 {
 		rev := fmt.Sprintf("(Rev %d)", t.Rev)
@@ -100,6 +106,64 @@ func (db *DB) Match(platform, code string, t Track) (name string, ambiguous []st
 		}
 	}
 	return "", names(games), nil
+}
+
+// inRegions reports whether the name of a game has one of the regions.
+func inRegions(g Game, regions []string) bool {
+	for _, r := range regions {
+		if strings.Contains(g.Name, "("+r) || strings.Contains(g.Name, ", "+r) {
+			return true
+		}
+	}
+	return false
+}
+
+// MatchData finds the Redump name of a disc by the size and CRC of its
+// data track alone, for discs that do not state a product code or state
+// one that is not listed. The CRC is computed only if a listed game has
+// the size. It returns "" when no game, or more than one, has both.
+func (db *DB) MatchData(platform string, t Track) (string, error) {
+	name, err := db.matchData(platform, t)
+	if name == "" && err == nil && t.Split != nil {
+		return db.matchData(platform, *t.Split)
+	}
+	return name, err
+}
+
+func (db *DB) matchData(platform string, t Track) (string, error) {
+	if !db.Has(platform) || t.Size == nil || t.CRC == nil {
+		return "", nil
+	}
+	sizes := map[int]int64{} // by track; -1 if the disc has no such track
+	crcs := map[int]uint32{}
+	var same []Game
+	for _, g := range db.Lists[platform].Games {
+		s, ok := sizes[g.Track]
+		if !ok {
+			if s, ok = t.Size(g.Track); !ok {
+				s = -1
+			}
+			sizes[g.Track] = s
+		}
+		if g.Size == 0 || g.Size != s {
+			continue
+		}
+		c, ok := crcs[g.Track]
+		if !ok {
+			var err error
+			if c, err = t.CRC(g.Track); err != nil {
+				return "", err
+			}
+			crcs[g.Track] = c
+		}
+		if c == g.CRC {
+			same = append(same, g)
+		}
+	}
+	if n := names(same); len(n) == 1 {
+		return n[0], nil
+	}
+	return "", nil
 }
 
 // distinct drops repeated entries (the databases list some games twice).

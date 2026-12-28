@@ -144,7 +144,16 @@ import (
 // Ed25519 key (tools/sign), replaces its program file and restarts.
 // 2.27.0 checks the free space on the output drives before converting, in
 // every tab, and asks whether to go on when the results may not fit.
-const appVersion = "2.27.0"
+// 2.28.0 adds the Redump names of Xbox 360, PS3, PC Engine CD, Neo Geo CD,
+// 3DO, CD-i and Amiga CD32 discs: by the code in default.xex or
+// PS3_DISC.SFB, or, for discs without a code, by the size and CRC of the
+// data track. CD-i, CD32 and PS3 discs are recognized; a PS3 ISO is only
+// renamed. Sega codes match however Redump writes them (MK-81019 is 81019,
+// T-01304H is T-1304H). Both conversion tabs show the console of a disc
+// image in a ZIP or 7z, and CDs made from 2048-byte ISOs or from
+// single-file images without gaps in the CUE sheet are found by their data
+// too.
+const appVersion = "2.28.0"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL

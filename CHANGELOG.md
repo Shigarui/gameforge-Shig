@@ -2,6 +2,21 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.28.0] - 2026-12-28
+
+### Added
+- **Rename…** in the Discs tab knows seven more consoles from the Redump lists: Xbox 360 and PS3, by the code on the disc, and PC Engine CD, Neo Geo CD, 3DO, CD-i and Amiga CD32, which state no code, by the size and CRC of the data track. Discs of the other consoles whose code is not listed are found that way too.
+- CD-i, Amiga CD32 and PS3 discs are recognized. PS3 ISOs are listed only to be renamed, not converted.
+- The console of a disc image inside a ZIP or 7z is shown in the **Platform** column, read in the background from the start of the image. The ROMs tab says when an archive holds a disc image, which the Discs tab converts to CHD.
+- CDs made from an ISO of 2048-byte sectors, or from a single-file image whose CUE sheet leaves out the gaps (as with CloneCD images), are matched with Redump as well.
+
+### Changed
+- When only some of the Redump lists are downloaded, the label next to **Names database ▾** counts the consoles instead of listing them. **Names database ▾** downloads the new lists.
+- The macOS version is reported to run on Apple Silicon. It is still experimental, and untested on Intel.
+
+### Fixed
+- Saturn, Sega CD and Dreamcast discs whose code is written another way in the Redump lists are found: `MK-81019` is listed as `81019`, `T-01304H` as `T-1304H`. A European disc that states the code of the American release gets its European name.
+
 ## [2.27.0] - 2026-12-26
 
 ### Added
@@ -436,6 +451,7 @@ All notable changes to Romsmith. The format follows [Keep a Changelog](https://k
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.28.0]: https://github.com/tschertel/romsmith/releases/tag/v2.28.0
 [2.27.0]: https://github.com/tschertel/romsmith/releases/tag/v2.27.0
 [2.26.0]: https://github.com/tschertel/romsmith/releases/tag/v2.26.0
 [2.25.0]: https://github.com/tschertel/romsmith/releases/tag/v2.25.0

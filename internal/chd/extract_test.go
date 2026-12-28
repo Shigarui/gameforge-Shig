@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
+	"hash/crc32"
 	"math/rand/v2"
 	"os"
 	"path/filepath"
@@ -90,6 +92,20 @@ func TestExtractCue(t *testing.T) {
 	// Again: nothing is written over.
 	chdPath := filepath.Join(t.TempDir(), "again.chd")
 	ConvertCue(context.Background(), in, chdPath, Options{})
+	// A track's size and CRC are those of its BIN file, pregap included.
+	d, err := OpenDisc(chdPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for n := 1; n <= 3; n++ {
+		b, _ := os.ReadFile(filepath.Join(dir, fmt.Sprintf("Game (Track %d).bin", n)))
+		s, _ := d.Size(n)
+		c, err := d.CRC(context.Background(), n, nil)
+		if s != int64(len(b)) || c != crc32.ChecksumIEEE(b) || err != nil {
+			t.Errorf("track %d: size %d, CRC %08X, %v", n, s, c, err)
+		}
+	}
+	d.Close()
 	var exists *ExistsError
 	if _, err := Extract(context.Background(), chdPath, out, ExtractOptions{}); !errors.As(err, &exists) || exists.Name != "Game.cue" {
 		t.Errorf("existing files: %v", err)

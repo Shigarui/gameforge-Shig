@@ -62,6 +62,8 @@ var cueTypes = map[string]struct {
 	"MODE2/2324": {"MODE2_FORM2", 2324},
 	"MODE2/2336": {"MODE2", 2336},
 	"MODE2/2352": {"MODE2_RAW", 2352},
+	"CDI/2336":   {"MODE2", 2336},
+	"CDI/2352":   {"MODE2_RAW", 2352},
 	"AUDIO":      {"AUDIO", 2352},
 }
 

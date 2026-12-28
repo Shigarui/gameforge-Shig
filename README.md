@@ -10,7 +10,7 @@
 
 ![The Nintendo Switch tab](docs/images/en/switch.png)
 
-Current version: **2.27.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
+Current version: **2.28.0**. [Download](#download) · [Full guide](docs/GUIDE.md) · [What's new](CHANGELOG.md)
 
 ## Why Romsmith
 
@@ -77,7 +77,7 @@ Get the file for your system from [Releases](https://github.com/tschertel/romsmi
 |---|---|
 | Windows (64-bit) | `romsmith-X.Y.Z-windows-amd64.zip` → `romsmith.exe` |
 | Linux (64-bit) | `romsmith-X.Y.Z-linux-amd64.tar.gz` → `./romsmith` |
-| macOS (experimental, untested) | `romsmith-X.Y.Z-macos-arm64.tar.gz` (Apple Silicon) or `-amd64` (Intel) |
+| macOS (experimental; reported to run on Apple Silicon, Intel untested) | `romsmith-X.Y.Z-macos-arm64.tar.gz` (Apple Silicon) or `-amd64` (Intel) |
 
 For Switch games, put your `prod.keys` in the `keys` folder next to the program. For Wii discs, also put the Wii common key there. Disc images and ROMs need no keys.
 

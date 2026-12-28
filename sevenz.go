@@ -598,8 +598,15 @@ func describeROM(it *convItem) {
 		it.platform = cmp.Or(platformOf(names), it.platform)
 		it.detail = msg("sz.row_7z", n, size)
 		if hasNDS(entries) {
-			it.iconLater = func() []byte { return ndsIconIn7z(it.path) }
+			it.later = func() func() {
+				icon := ndsIconIn7z(it.path)
+				if icon == nil {
+					return nil
+				}
+				return func() { it.icon = icon }
+			}
 		}
+		describeDiscInside(it, names)
 		return
 	}
 	if is3DS(it.path) {
@@ -643,4 +650,15 @@ func describeROM(it *convItem) {
 	// With ZIP chosen, a ZIP is already what it would become.
 	it.ok, it.infoOnly = !romZip(), romZip()
 	it.detail = msg("sz.row_zip", len(files), size)
+	describeDiscInside(it, names)
+}
+
+// describeDiscInside tells that an archive of the ROMs tab holds a disc
+// image, which the Discs tab converts, and its console.
+func describeDiscInside(it *convItem, names []string) {
+	if discImageIn(names) == "" {
+		return
+	}
+	it.detail = lazyf("%s · %s", it.detail, msg("sz.disc"))
+	findArchiveConsole(it)
 }

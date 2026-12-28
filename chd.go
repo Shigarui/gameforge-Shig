@@ -661,6 +661,11 @@ func describeDisc(it *convItem) {
 	size, kind, chosen := humanSize(st.Size()), strings.ToUpper(it.kind), it.mode != ""
 	info, _ := discinfo.InfoFromISO(it.path)
 	it.icon = info.Icon
+	if platform == discinfo.PS3 { // listed to be renamed: no emulator reads a PS3 CHD
+		it.ok, it.infoOnly = false, true
+		it.detail = withGame(info, lazyf("ISO, %s", size))
+		return
+	}
 	if isoTarget != "" {
 		target := strings.ToUpper(isoTarget)
 		it.detail = withGame(info, lazyLine(func() string { return T("ciso.row_iso", size, target) }))

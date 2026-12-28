@@ -110,7 +110,11 @@ func TestCode(t *testing.T) {
 		{"GameCube", "GALE01", "GALE"},
 		{"Wii", "RVL-R23E-USA-B0", "R23E"},
 		{"Dreamcast", "T-46603D-50", "T46603D50"},
-		{"Saturn", "MK81803-50", "MK8180350"},
+		{"Saturn", "MK81803-50", "8180350"},
+		{"Saturn", "MK-81019", "81019"},
+		{"Saturn", "T-01304H", "T1304H"},
+		{"PS3", "BLES-01017", "BLES01017"},
+		{"Xbox 360", "AV-2079", "AV2079"},
 	} {
 		if got := Code(c.platform, c.in); got != c.want {
 			t.Errorf("Code(%s, %s) = %s, want %s", c.platform, c.in, got, c.want)
@@ -189,12 +193,17 @@ func TestRealDats(t *testing.T) {
 	for _, c := range []struct{ platform, code, want string }{
 		{"PS1", "SCES-00001", "Ridge Racer (Europe)"},
 		{"PS2", "SLUS-21409", "LEGO Star Wars II - The Original Trilogy (USA)"},
+		{"Saturn", "MK-81019", "Astal (USA)"},
+		{"Saturn", "MK-81010", "Congo - The Movie - The Lost City of Zinj (USA)"},
+		{"Saturn", "12512H", "Casper (USA)"},
+		{"Xbox 360", "AV-2079", "007 - Blood Stone (USA, Europe) (En,Fr,De)"},
+		{"PS3", "BLES-01017", "007 - Blood Stone (Europe) (En,Fr,De)"},
 		{"Dreamcast", "T44306N", "Fatal Fury - Mark of the Wolves (USA)"},
 		{"GameCube", "GALE01", "Super Smash Bros. Melee (USA) (En,Ja) (Rev 2)"},
 	} {
 		name, amb, err := db.Match(c.platform, c.code, Track{Regions: []string{"USA"}, Rev: 2})
 		t.Logf("%s %s: %q %v %v", c.platform, c.code, name, amb, err)
-		if name != c.want && !contains(amb, c.want) {
+		if !strings.EqualFold(name, c.want) && !contains(amb, c.want) {
 			t.Errorf("%s: %q not found", c.code, c.want)
 		}
 	}

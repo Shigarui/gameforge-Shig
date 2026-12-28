@@ -96,15 +96,18 @@ type convItem struct {
 	ok       bool
 	infoOnly bool   // listed for what it is, not to convert (e.g. a CHD)
 	icon     []byte // PNG shown next to the check box (PSP games)
-	// iconLater, if set, reads an icon that takes long to read (a DS ROM
-	// in a 7z archive); it runs in the background after the file is listed.
-	iconLater func() []byte
-	platform  string
-	files     int // files inside a ZIP or 7z of the ROMs tab
-	detail    fmt.Stringer
-	status    fmt.Stringer
-	tab       *convTab
-	id        string // row in the list
+	// later, if set, reads what takes long to read (the icon of a DS ROM in
+	// a 7z archive, the console of a disc in an archive). It runs in the
+	// background after the file is listed, and returns what to change in
+	// the item, on the GUI thread, or nil.
+	later    func() func()
+	disc     string // console of the disc image in a ZIP or 7z, once read
+	platform string
+	files    int // files inside a ZIP or 7z of the ROMs tab
+	detail   fmt.Stringer
+	status   fmt.Stringer
+	tab      *convTab
+	id       string // row in the list
 }
 
 // convTab holds a converter's file list; the widgets are rebuilt with the
@@ -187,8 +190,8 @@ func (t *convTab) add(u *ui, paths []string) int {
 func (t *convTab) list(u *ui, path string) {
 	it := &convItem{path: path, tab: t}
 	t.conv.describe(it)
-	if it.iconLater != nil {
-		u.loadIconLater(it)
+	if it.later != nil {
+		u.loadLater(it)
 	}
 	t.items = append(t.items, it)
 	t.checked[path] = it.ok || it.infoOnly

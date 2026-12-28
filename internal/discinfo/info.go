@@ -215,6 +215,8 @@ func infoFrom(read sectorReader) Info {
 		playStationInfo(&info, read)
 	case PSP:
 		pspInfo(&info, read)
+	case PS3:
+		ps3Info(&info, read)
 	}
 	return info
 }
@@ -466,6 +468,30 @@ func pspInfo(info *Info, read sectorReader) {
 		if icon, err := readFileMax(read, e, 1<<20); err == nil && bytes.HasPrefix(icon, []byte("\x89PNG")) {
 			info.Icon = icon
 		}
+	}
+}
+
+var ps3Serial = regexp.MustCompile(`([A-Z]{4})-?(\d{5})`)
+
+// ps3Info reads the product code from PS3_DISC.SFB, which is never
+// encrypted, and the title from PS3_GAME/PARAM.SFO if it can be read.
+func ps3Info(info *Info, read sectorReader) {
+	root, err := rootDir(read)
+	if err != nil {
+		return
+	}
+	if sfb, err := readFileMax(read, root["PS3_DISC.SFB"], 64<<10); err == nil {
+		if m := ps3Serial.FindSubmatch(sfb); m != nil {
+			info.Serial = string(m[1]) + "-" + string(m[2])
+			info.Regions = serialRegion(string(m[1]))
+		}
+	}
+	dir, err := listDir(read, root["PS3_GAME"])
+	if err != nil {
+		return
+	}
+	if sfo, err := readFileMax(read, dir["PARAM.SFO"], 64<<10); err == nil {
+		info.Title = strings.Join(strings.Fields(parseSFO(sfo)["TITLE"]), " ")
 	}
 }
 

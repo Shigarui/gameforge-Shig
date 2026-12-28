@@ -48,9 +48,9 @@ type row struct {
 type ui struct {
 	cfg *config.Config
 
-	iconMu      sync.Mutex
-	iconJobs    []*convItem // icons waiting to be read in the background
-	iconRunning bool
+	laterMu      sync.Mutex
+	laterJobs    []*convItem // items with something to read in the background
+	laterRunning bool
 
 	keysEntry   *TEntryWidget
 	keysStatus  *TLabelWidget

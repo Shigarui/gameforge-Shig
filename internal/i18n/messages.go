@@ -1150,11 +1150,11 @@ var messages = map[string]msg{
 		"    descomprimiendo %s en una carpeta temporal…",
 	},
 	"chd.archive_other": {
-		"%s is a GameCube, Wii or Xbox image: unpack it and add the image itself",
-		"%s é uma imagem de GameCube, Wii ou Xbox: descompacte e adicione a própria imagem",
-		"%s ist ein GameCube-, Wii- oder Xbox-Abbild: entpacke es und füge das Abbild selbst hinzu",
-		"%s est une image GameCube, Wii ou Xbox : décompressez-la et ajoutez l'image elle-même",
-		"%s es una imagen de GameCube, Wii o Xbox: descomprímela y añade la propia imagen",
+		"%s is a GameCube, Wii, Xbox or PS3 image: unpack it and add the image itself",
+		"%s é uma imagem de GameCube, Wii, Xbox ou PS3: descompacte e adicione a própria imagem",
+		"%s ist ein GameCube-, Wii-, Xbox- oder PS3-Abbild: entpacke es und füge das Abbild selbst hinzu",
+		"%s est une image GameCube, Wii, Xbox ou PS3 : décompressez-la et ajoutez l'image elle-même",
+		"%s es una imagen de GameCube, Wii, Xbox o PS3: descomprímela y añade la propia imagen",
 	},
 	"chd.row_bad_iso": {
 		"⚠ not a 2048-byte sector image",
@@ -2230,6 +2230,13 @@ var messages = map[string]msg{
 		"    7z avec %d fichier(s)",
 		"    7z con %d archivo(s)",
 	},
+	"sz.disc": {
+		"disc image (to CHD: Discs tab)",
+		"imagem de disco (para CHD: aba Discos)",
+		"Disc-Abbild (zu CHD: Tab „Discs“)",
+		"image disque (en CHD : onglet Disques)",
+		"imagen de disco (a CHD: pestaña Discos)",
+	},
 	"sz.kept": {
 		"already %s, stays as it is",
 		"já é %s, fica como está",
@@ -2461,11 +2468,11 @@ var messages = map[string]msg{
 
 	// Renaming disc images with Redump names.
 	"drename.tip": {
-		"Gives the checked CHD, ISO, CSO, RVZ, WBFS and Xbox files their Redump names, e.g. \"Ridge Racer (Europe).chd\", found by the game's code on the disc (and, between versions, by the size and CRC of its data track). The databases are downloaded once, when needed. Shows the changes before renaming, and updates .m3u playlists.",
-		"Dá aos CHDs, ISOs, CSOs, RVZs, WBFS e arquivos de Xbox marcados os nomes do Redump, por exemplo \"Ridge Racer (Europe).chd\", achados pelo código do jogo no disco (e, entre versões, pelo tamanho e o CRC da faixa de dados). As bases são baixadas uma vez, quando precisar. Mostra as mudanças antes de renomear e atualiza as playlists .m3u.",
-		"Gibt den markierten CHD-, ISO-, CSO-, RVZ-, WBFS- und Xbox-Dateien ihre Redump-Namen, z. B. \"Ridge Racer (Europe).chd\", gefunden über den Spielcode auf der Disc (und zwischen Versionen über Größe und CRC der Datenspur). Die Datenbanken werden einmal geladen, wenn nötig. Zeigt die Änderungen vor dem Umbenennen und passt .m3u-Playlists an.",
-		"Donne aux fichiers CHD, ISO, CSO, RVZ, WBFS et Xbox cochés leur nom Redump, par ex. « Ridge Racer (Europe).chd », trouvé par le code du jeu sur le disque (et, entre versions, par la taille et le CRC de la piste de données). Les bases sont téléchargées une fois, si besoin. Montre les changements avant de renommer et met à jour les playlists .m3u.",
-		"Da a los CHD, ISO, CSO, RVZ, WBFS y archivos de Xbox marcados sus nombres de Redump, por ejemplo \"Ridge Racer (Europe).chd\", encontrados por el código del juego en el disco (y, entre versiones, por el tamaño y el CRC de la pista de datos). Las bases se descargan una vez, cuando hace falta. Muestra los cambios antes de renombrar y actualiza las playlists .m3u.",
+		"Gives the checked CHD, ISO, CSO, RVZ, WBFS and Xbox files their Redump names, e.g. \"Ridge Racer (Europe).chd\", found by the game's code on the disc (or, without one and between versions, by the size and CRC of its data track). The databases are downloaded once, when needed. Shows the changes before renaming, and updates .m3u playlists.",
+		"Dá aos CHDs, ISOs, CSOs, RVZs, WBFS e arquivos de Xbox marcados os nomes do Redump, por exemplo \"Ridge Racer (Europe).chd\", achados pelo código do jogo no disco (ou, sem código e entre versões, pelo tamanho e o CRC da faixa de dados). As bases são baixadas uma vez, quando precisar. Mostra as mudanças antes de renomear e atualiza as playlists .m3u.",
+		"Gibt den markierten CHD-, ISO-, CSO-, RVZ-, WBFS- und Xbox-Dateien ihre Redump-Namen, z. B. \"Ridge Racer (Europe).chd\", gefunden über den Spielcode auf der Disc (oder, ohne Code und zwischen Versionen, über Größe und CRC der Datenspur). Die Datenbanken werden einmal geladen, wenn nötig. Zeigt die Änderungen vor dem Umbenennen und passt .m3u-Playlists an.",
+		"Donne aux fichiers CHD, ISO, CSO, RVZ, WBFS et Xbox cochés leur nom Redump, par ex. « Ridge Racer (Europe).chd », trouvé par le code du jeu sur le disque (ou, sans code et entre versions, par la taille et le CRC de la piste de données). Les bases sont téléchargées une fois, si besoin. Montre les changements avant de renommer et met à jour les playlists .m3u.",
+		"Da a los CHD, ISO, CSO, RVZ, WBFS y archivos de Xbox marcados sus nombres de Redump, por ejemplo \"Ridge Racer (Europe).chd\", encontrados por el código del juego en el disco (o, sin código y entre versiones, por el tamaño y el CRC de la pista de datos). Las bases se descargan una vez, cuando hace falta. Muestra los cambios antes de renombrar y actualiza las playlists .m3u.",
 	},
 	"drename.empty": {
 		"There are no CHD, ISO, CSO, ZSO, RVZ, WBFS or Xbox files in the list to rename (convert .cue and .gdi images first).",
@@ -2530,6 +2537,13 @@ var messages = map[string]msg{
 		"    %s: die Disc nennt keinen Spielcode",
 		"    %s : le disque n'indique pas le code du jeu",
 		"    %s: el disco no indica el código del juego",
+	},
+	"drename.skip_nodata": {
+		"    %s: no %s disc in the Redump database has its size and CRC (a modified or translated disc, or an image made another way)",
+		"    %s: nenhum disco de %s na base do Redump tem o tamanho e o CRC dele (um disco modificado ou traduzido, ou uma imagem feita de outro jeito)",
+		"    %s: keine %s-Disc in der Redump-Datenbank hat diese Größe und CRC (eine veränderte oder übersetzte Disc oder ein anders erstelltes Abbild)",
+		"    %s : aucun disque %s de la base Redump n'a sa taille et son CRC (un disque modifié ou traduit, ou une image faite autrement)",
+		"    %s: ningún disco de %s de la base de Redump tiene su tamaño y su CRC (un disco modificado o traducido, o una imagen hecha de otra forma)",
 	},
 	"drename.skip_nodb": {
 		"    %s: no Redump database for %s",
@@ -2612,6 +2626,7 @@ var messages = map[string]msg{
 		"Actualizar base de nombres (todas las consolas, unos 13 MB)",
 	},
 	"redump.all":     {"all consoles", "todos os consoles", "alle Konsolen", "toutes les consoles", "todas las consolas"},
+	"redump.count":   {"%d of %d consoles", "%d de %d consoles", "%d von %d Konsolen", "%d consoles sur %d", "%d de %d consolas"},
 	"redump.all_but": {"all but %s", "todos menos %s", "alle außer %s", "toutes sauf %s", "todas menos %s"},
 	"redump.status_none": {
 		"names database not downloaded yet",

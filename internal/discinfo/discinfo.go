@@ -26,6 +26,9 @@ const (
 	ThreeDO   = "3DO"
 	GameCube  = "GameCube"
 	Wii       = "Wii"
+	PS3       = "PS3"
+	CDi       = "CD-i"
+	CD32      = "Amiga CD32"
 	AudioCD   = "Audio CD"
 )
 
@@ -64,7 +67,7 @@ func FromISO(path string) (platform string, cd bool, err error) {
 	}
 	platform = detect(read)
 	switch platform {
-	case PSP:
+	case PSP, PS3:
 		return platform, false, nil
 	case PS1:
 		return platform, true, nil
@@ -75,6 +78,61 @@ func FromISO(path string) (platform string, cd bool, err error) {
 // Detect tells the platform of a disc from its 2048-byte sectors, read by
 // read (for example from a compressed image).
 func Detect(read func(lba int) ([]byte, error)) string { return detect(read) }
+
+// FromPrefix detects the platform of a CD image or ISO from its first
+// bytes alone, without a CUE sheet: b is the start of a file of 2352-byte
+// or 2048-byte sectors, which may begin with audio or a pregap. It returns
+// "" if b holds no marks of a console, or ends before them.
+func FromPrefix(b []byte) string {
+	sync := []byte("\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x00")
+	size := 2048
+	for off := 0; off+2352 <= len(b); off += 2352 {
+		if bytes.HasPrefix(b[off:], sync) {
+			size = 2352
+			break
+		}
+	}
+	sector := func(n int) []byte { // user data, or nil
+		if n < 0 || (n+1)*size > len(b) {
+			return nil
+		}
+		s := b[n*size : (n+1)*size]
+		if size == 2048 {
+			return s
+		}
+		switch {
+		case !bytes.HasPrefix(s, sync):
+			return nil
+		case s[15] == 2:
+			return s[24 : 24+2048]
+		}
+		return s[16 : 16+2048]
+	}
+	for n := 0; (n+1)*size <= len(b); n++ {
+		s := sector(n)
+		start := n
+		switch {
+		case s == nil:
+			continue
+		case bytes.Contains(s[:256], []byte("PC Engine CD-ROM SYSTEM")):
+			return PCEngine
+		case bytes.HasPrefix(s, []byte("\x01CD001")), bytes.HasPrefix(s, []byte("\x01CD-I ")):
+			start = n - 16
+		case !bytes.HasPrefix(s, []byte("SEGA")) && !bytes.HasPrefix(s, []byte("\x01ZZZZZ")):
+			continue
+		}
+		p := detect(func(lba int) ([]byte, error) {
+			if d := sector(start + lba); d != nil {
+				return d, nil
+			}
+			return nil, io.ErrUnexpectedEOF
+		})
+		if p != "" {
+			return p
+		}
+	}
+	return ""
+}
 
 func detect(read sectorReader) string {
 	if s0, err := read(0); err == nil {
@@ -88,6 +146,13 @@ func detect(read sectorReader) string {
 		case s0[0] == 0x01 && bytes.Equal(s0[1:6], []byte{0x5a, 0x5a, 0x5a, 0x5a, 0x5a}) && s0[6] == 0x01:
 			return ThreeDO
 		}
+	}
+	pvd, err := read(16)
+	if err != nil {
+		return ""
+	}
+	if string(pvd[1:6]) == "CD-I " { // a CD-i disc has no ISO 9660 volume
+		return CDi
 	}
 	root, err := rootDir(read)
 	if err != nil {
@@ -113,6 +178,29 @@ func detect(read sectorReader) string {
 	}
 	if _, ok := root["IPL.TXT"]; ok {
 		return NeoGeoCD
+	}
+	if _, ok := root["PS3_DISC.SFB"]; ok {
+		return PS3
+	}
+	system := string(pvd[8:40])
+	if strings.HasPrefix(system, "CD-RTOS") { // a bridge disc, read by a CD-i too
+		return CDi
+	}
+	// CD32 and CDTV discs carry a trademark file, or boot as an Amiga disk.
+	if strings.HasPrefix(system, "CDTV") {
+		return CD32
+	}
+	for _, name := range []string{"CD32.TM", "CDTV.TM"} {
+		if _, ok := root[name]; ok {
+			return CD32
+		}
+	}
+	if s, ok := root["S"]; ok {
+		if dir, err := listDir(read, s); err == nil {
+			if _, ok := dir["STARTUP-SEQUENCE"]; ok {
+				return CD32
+			}
+		}
 	}
 	return ""
 }
