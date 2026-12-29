@@ -2,7 +2,7 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
-## [2.28.1] - Unreleased
+## [2.28.1] - 2026-12-29
 
 ### Fixed
 - **Check ▾ → Duplicates** no longer counts a file it cannot read as a duplicate of a file with the same name: it could keep a damaged archive and check the good one for deletion.
@@ -467,6 +467,7 @@ All notable changes to Romsmith. The format follows [Keep a Changelog](https://k
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.28.1]: https://github.com/tschertel/romsmith/releases/tag/v2.28.1
 [2.28.0]: https://github.com/tschertel/romsmith/releases/tag/v2.28.0
 [2.27.0]: https://github.com/tschertel/romsmith/releases/tag/v2.27.0
 [2.26.0]: https://github.com/tschertel/romsmith/releases/tag/v2.26.0
