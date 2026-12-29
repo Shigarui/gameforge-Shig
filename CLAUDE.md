@@ -8,9 +8,10 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 
 - Windows: `./build.ps1` (PowerShell) → `romsmith.exe`, built with `-H windowsgui`. Linux: `./build.sh`, or `CGO_ENABLED=0 GOOS=linux go build -ldflags '-s -w' -o romsmith .`
 - macOS (experimental): `CGO_ENABLED=0 GOOS=darwin GOARCH=arm64` (or `amd64`) cross-compiles from Windows. There is no Mac to test on, so the macOS builds are compiled but never run; say so whenever they come up.
-- Tests: `go vet ./... && go test ./...`. Optional tests run when an environment variable is set:
+- Tests: `go vet ./... && go test ./...`; `.github/workflows/test.yml` runs them on Linux, Windows and macOS for every push to `main` and every pull request. Optional tests run when an environment variable is set:
   - `SEVENZIP` points to `7z.exe` (7-Zip compatibility);
   - `CHDMAN` points to `chdman`;
+  - `APP_GUI_TESTS=1` runs `TestGUI`, which opens the real window for a moment (needs a desktop session);
   - `REDUMP_DATS` and `NOINTRO_DATS` point to folders of real `.dat` files.
 - Tk's dialog patches (Tcl run through `eval.Eval`) cannot be tested with `go test`: only the main package may initialize the eval extension. To check them, use a temporary file with `//go:build probe` holding an `init()` in package main, build with `-tags probe`, and delete the file afterwards.
 - After building or probing, do not leave the app running; the user starts it from their own terminal and tests it themselves before a release.

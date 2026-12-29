@@ -156,53 +156,41 @@ func (u *ui) downloadRA(consoles []int, then func()) {
 	u.logf("ra.download_start", strings.Join(list, ", "))
 	old := u.raDB()
 	key := u.cfg.RAKey
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		i := 0
 		db, err := retroach.Download(ctx, old, key, consoles, func(c int) {
 			u.setProgress(float64(i) / float64(len(consoles)))
 			u.setStatus(T("ra.downloading", names[c]))
 			i++
 		})
-		switch {
-		case err == nil:
+		if db != nil { // even if some lists failed
 			if serr := db.Save(u.raPath()); serr != nil {
 				u.logf("ra.save_error", serr)
 			}
 			for _, c := range consoles {
-				if l := db.Lists[c]; l != nil {
+				if l := db.Lists[c]; l != nil && (old == nil || l != old.Lists[c]) {
 					u.logf("ra.loaded", names[c], len(l.Games))
 				}
 			}
+		}
+		switch {
+		case err == nil:
 		case errors.Is(err, retroach.ErrKey):
 			u.logf("ra.key_refused")
 		case ctx.Err() == nil:
 			u.logf("ra.download_error", err)
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if err == nil {
+		return func(cancelled bool) {
+			if db != nil {
 				raState.db = db
 			}
 			if cancelled {
-				u.logf("log.cancelled")
-				u.flush()
 				return
 			}
-			u.flush()
 			then()
-		})
-	}()
+		}
+	})
 }
 
 // raJob is a file to check against RetroAchievements: its console
@@ -375,15 +363,9 @@ func (u *ui) startRA(jobs []raJob) {
 
 // runRACheck checks the files in the background and shows the results.
 func (u *ui) runRACheck(jobs []raJob) {
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	db := u.raDB()
 	u.logf("ra.start", len(jobs))
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		found := 0
 		var rows []raRow
 		for i, j := range jobs {
@@ -406,25 +388,15 @@ func (u *ui) runRACheck(jobs []raJob) {
 			}
 			rows = append(rows, raRow{job: j, out: o})
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		if !cancelled {
+		if ctx.Err() == nil {
 			u.logf("ra.summary", found, len(jobs))
 			if u.cfg.RAReport {
 				u.writeRAReports(rows, time.Now())
 			}
 		}
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
-		})
-	}()
+		return nil
+	})
 }
 
 // raResult looks a hash up. When the version is not recognized, names (the

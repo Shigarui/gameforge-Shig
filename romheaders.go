@@ -59,15 +59,9 @@ func (t *convTab) checkHeaders(u *ui) {
 	if !ok {
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	u.separate()
 	u.logf("crc.start", len(items))
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		good, bad, none := 0, 0, 0
 		for i, it := range items {
 			if ctx.Err() != nil {
@@ -105,20 +99,10 @@ func (t *convTab) checkHeaders(u *ui) {
 				u.logf("crc.bad", base, res.System, hex(res.Stored), hex(res.Computed))
 			}
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		if !cancelled {
+		if ctx.Err() == nil {
 			u.logf("crc.summary", good, bad, none)
 		}
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
-		})
-	}()
+		return nil
+	})
 }

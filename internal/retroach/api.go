@@ -14,6 +14,7 @@ import (
 
 	"romsmith/internal/brand"
 	"romsmith/internal/cachefile"
+	"romsmith/internal/datfile"
 )
 
 // FileName is the name of the cache file.
@@ -165,11 +166,23 @@ func (db *DB) Find(console int, hash string) (Game, bool) {
 // ErrKey is returned when the API refuses the key.
 var ErrKey = errors.New("the RetroAchievements API refused the key")
 
+// offlineError is a request that got no answer.
+type offlineError string
+
+func (e offlineError) Error() string { return string(e) }
+
+// hopeless reports whether the other lists would fail with err too.
+func hopeless(err error) bool {
+	var off offlineError
+	return errors.Is(err, ErrKey) || errors.As(err, &off)
+}
+
 var client = &http.Client{Timeout: 2 * time.Minute}
 
 // Download fetches the game lists of the consoles, with the hashes of
 // every game, and returns them merged with old (which may be nil). The
-// key is sent only to the API and never appears in errors.
+// key is sent only to the API and never appears in errors. A list that fails
+// does not stop the others, as in the other databases' Download.
 func Download(ctx context.Context, old *DB, key string, consoles []int, progress func(console int)) (*DB, error) {
 	db := &DB{Lists: map[int]*List{}}
 	if old != nil {
@@ -177,18 +190,22 @@ func Download(ctx context.Context, old *DB, key string, consoles []int, progress
 			db.Lists[c] = l
 		}
 	}
-	for _, c := range consoles {
+	n, err := datfile.Each(ctx, consoles, hopeless, func(c int) error {
 		if progress != nil {
 			progress(c)
 		}
 		games, err := fetchList(ctx, key, c)
 		if err != nil {
-			return nil, err
+			return err
 		}
 		db.Lists[c] = &List{Downloaded: time.Now(), Games: games}
+		return nil
+	})
+	if n == 0 && err != nil {
+		return nil, err
 	}
 	db.build()
-	return db, nil
+	return db, err
 }
 
 func fetchList(ctx context.Context, key string, console int) ([]Game, error) {
@@ -205,7 +222,7 @@ func fetchList(ctx context.Context, key string, console int) ([]Game, error) {
 		if errors.As(err, &uerr) {
 			err = uerr.Err
 		}
-		return nil, fmt.Errorf("RetroAchievements: %s", redact(err.Error(), key))
+		return nil, offlineError("RetroAchievements: " + redact(err.Error(), key))
 	}
 	defer resp.Body.Close()
 	switch {

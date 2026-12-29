@@ -30,6 +30,15 @@ type romJob struct {
 	empty, confirm, detail, done, summary string
 }
 
+// rewriteTemp is the file a ROM rewritten in place is written to first. One
+// left there by a crash is removed: the ROM itself is still whole, as it is
+// replaced only at the end.
+func rewriteTemp(path string) string {
+	tmp := path + ".rewrite.tmp"
+	os.Remove(tmp)
+	return tmp
+}
+
 // runROMJob runs a tool on the checked files of the ROMs tab, in the
 // background, after asking.
 func (t *convTab) runROMJob(u *ui, job romJob) {
@@ -59,15 +68,9 @@ func (t *convTab) runROMJob(u *ui, job romJob) {
 	if answer != "yes" {
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	u.separate()
 	type move struct{ from, to string }
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var moves []move
 		done := map[string]bool{}
 		for _, it := range todo {
@@ -79,7 +82,7 @@ func (t *convTab) runROMJob(u *ui, job romJob) {
 			inPlace := to == it.path
 			dst := to
 			if inPlace {
-				dst = it.path + ".rewrite.tmp"
+				dst = rewriteTemp(it.path)
 			}
 			u.setStatus(T("nds.status", base))
 			if _, err := os.Stat(dst); err == nil {
@@ -122,17 +125,10 @@ func (t *convTab) runROMJob(u *ui, job romJob) {
 			moves = append(moves, move{it.path, to})
 		}
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		if !cancelled {
+		if ctx.Err() == nil {
 			u.logf(job.summary, len(moves)+len(done), len(todo))
 		}
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
+		return func(bool) {
 			renamed := map[string]string{}
 			for _, m := range moves {
 				if _, err := os.Stat(m.from); err == nil {
@@ -145,7 +141,6 @@ func (t *convTab) runROMJob(u *ui, job romJob) {
 			for _, p := range updatePlaylists(renamed) {
 				u.logf("drename.m3u", filepath.Base(p))
 			}
-			u.flush()
 			for _, it := range todo {
 				t.conv.describe(it)
 				if done[it.path] {
@@ -153,8 +148,8 @@ func (t *convTab) runROMJob(u *ui, job romJob) {
 				}
 			}
 			t.refresh(u)
-		})
-	}()
+		}
+	})
 }
 
 // writeVerified writes data to dst, which must not exist, and reads it

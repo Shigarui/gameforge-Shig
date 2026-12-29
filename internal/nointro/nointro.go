@@ -285,7 +285,9 @@ func (db *DB) BySerial(code string) []Match {
 
 // Download fetches the databases of the consoles and returns them merged
 // with old (which may be nil). Files that did not change since old are
-// not downloaded again.
+// not downloaded again. A list that fails does not stop the others: then
+// both the databases and the error are returned; only if all fail, or ctx is
+// cancelled, are there no databases.
 func Download(ctx context.Context, old *DB, systems []string, progress datfile.Progress) (*DB, error) {
 	db := &DB{Lists: map[string]*List{}}
 	if old != nil {
@@ -293,10 +295,10 @@ func Download(ctx context.Context, old *DB, systems []string, progress datfile.P
 			db.Lists[s] = l
 		}
 	}
-	for _, s := range systems {
+	n, err := datfile.Each(ctx, systems, datfile.Offline, func(s string) error {
 		sys, ok := systemOf(s)
 		if !ok {
-			continue
+			return nil
 		}
 		file, dir := sys.File, "metadat/no-intro/"
 		if libretroLists[s] {
@@ -313,21 +315,25 @@ func Download(ctx context.Context, old *DB, systems []string, progress datfile.P
 			return err
 		})
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if newTag == "" { // not modified
 			l := *db.Lists[s]
 			l.Checked = time.Now()
 			db.Lists[s] = &l
-			continue
+			return nil
 		}
 		list.ETag = newTag
 		list.Checked = time.Now()
 		db.Lists[s] = list
+		return nil
+	})
+	if n == 0 && err != nil {
+		return nil, err
 	}
 	db.Downloaded = time.Now()
 	db.build()
-	return db, nil
+	return db, err
 }
 
 func hasShort(l *List) bool {

@@ -112,20 +112,21 @@ func (u *ui) downloadNoIntro(systems []string, then func()) {
 	old := u.noIntroDB()
 	u.runDownload(func(ctx context.Context, progress datfile.Progress) func() {
 		db, err := nointro.Download(ctx, old, systems, progress)
-		if err == nil {
+		if db != nil { // even if some lists failed
 			if serr := db.Save(u.noIntroPath()); serr != nil {
 				u.logf("nointro.save_error", serr)
 			}
 			for _, s := range systems {
-				if l := db.Lists[s]; l != nil {
+				if l := db.Lists[s]; l != nil && (old == nil || l != old.Lists[s]) {
 					u.logf("nointro.loaded", s, len(l.Games), l.Version)
 				}
 			}
-		} else if ctx.Err() == nil {
+		}
+		if err != nil && ctx.Err() == nil {
 			u.logf("nointro.download_error", err)
 		}
 		return func() {
-			if err == nil {
+			if db != nil {
 				romDB.db, romDB.err = db, nil
 			}
 			u.showNoIntroStatus()
@@ -329,16 +330,10 @@ func missingLists(db *nointro.DB, roms []romFile) []string {
 // planRomRenames finds the new names in the background (loose ROMs are
 // read whole for their CRC), then shows them and renames.
 func (t *convTab) planRomRenames(u *ui, roms []romFile) {
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	db := u.noIntroDB()
 	u.separate()
 	u.logf("drename.start", len(roms))
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var plan []discRename
 		for _, r := range roms {
 			if ctx.Err() != nil {
@@ -356,22 +351,14 @@ func (t *convTab) planRomRenames(u *ui, roms []romFile) {
 				plan = append(plan, discRename{r.item, filepath.Join(filepath.Dir(r.item.path), newName)})
 			}
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			u.flush()
+		return func(cancelled bool) {
 			if cancelled {
-				u.logf("log.cancelled")
-				u.flush()
 				return
 			}
 			t.applyRenames(u, plan)
-		})
-	}()
+		}
+	})
 }
 
 // romName returns the new file name of a ROM or archive, or why it keeps

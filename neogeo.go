@@ -113,19 +113,13 @@ func (t *convTab) checkNeo(u *ui, mark neoMark) {
 // runNeo identifies the files in the background (loose .neo files are read
 // whole for their CRC) and shows what each is.
 func (u *ui) runNeo(roms []romFile, mark neoMark) {
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	db := u.noIntroDB()
 	if v := db.Lists[neoSystem].Version; v != "" {
 		u.logf("neo.start", len(roms), v)
 	} else {
 		u.logf("neo.start_nover", len(roms)) // libretro's Neo Geo list states none
 	}
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var files []neoFile
 		known := 0
 		for i := range roms {
@@ -152,25 +146,16 @@ func (u *ui) runNeo(roms []romFile, mark neoMark) {
 			u.println(line)
 			files = append(files, f)
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		if !cancelled {
+		if ctx.Err() == nil {
 			u.logf("neo.summary", known, len(roms))
 		}
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
+		return func(cancelled bool) {
 			if !cancelled && mark != neoMarkNone && len(files) > 0 {
 				markNeo(u, files, mark)
 			}
-		})
-	}()
+		}
+	})
 }
 
 // neoResultLine is the status of a checked file and its log line.

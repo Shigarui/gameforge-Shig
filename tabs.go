@@ -26,12 +26,8 @@ type converter struct {
 	info   string
 	button string
 	tip    string
-	exts   []string          // input extensions
+	exts   []string          // input extensions; none: only accept decides
 	accept func(string) bool // optional check beyond the extension
-	// anyExt converters take files of any extension: the tab keeps every
-	// file it is given in a pool and lists those accept takes (exts is
-	// unused). refilter lists them again after the choice changes.
-	anyExt bool
 	// drop, if set, limits the files dropped on the window that go to this
 	// tab when it is not shown (e.g. .iso goes to the Discs tab by default).
 	drop  func(string) bool
@@ -116,7 +112,6 @@ type convTab struct {
 	conv    *converter
 	items   []*convItem
 	checked map[string]bool
-	pool    []string    // anyExt: every file given to the tab, listed or not
 	dupes   []dupeGroup // the ROMs tab: what the last duplicate check found
 
 	tree    *TTreeviewWidget
@@ -146,10 +141,7 @@ func hasExt(path string, exts []string) bool {
 
 // accepts reports whether a file belongs to this tab.
 func (t *convTab) accepts(path string) bool {
-	if t.conv.anyExt {
-		return t.conv.accept(path)
-	}
-	return hasExt(path, t.conv.exts) && (t.conv.accept == nil || t.conv.accept(path))
+	return (t.conv.exts == nil || hasExt(path, t.conv.exts)) && (t.conv.accept == nil || t.conv.accept(path))
 }
 
 // add lists the accepted files among paths, scanning folders (and, with
@@ -160,20 +152,12 @@ func (t *convTab) add(u *ui, paths []string) int {
 	for _, it := range t.items {
 		known[it.path] = true
 	}
-	pooled := map[string]bool{}
-	for _, p := range t.pool {
-		pooled[p] = true
-	}
 	n := 0
 	for _, p := range paths {
 		walkFiles(p, u.cfg.Subfolders, func(path string) {
 			abs, err := filepath.Abs(path)
 			if err != nil {
 				return
-			}
-			if t.conv.anyExt && !pooled[abs] {
-				pooled[abs] = true
-				t.pool = append(t.pool, abs)
 			}
 			if known[abs] || !t.accepts(abs) {
 				return
@@ -198,28 +182,6 @@ func (t *convTab) list(u *ui, path string) {
 	if !it.ok && !it.infoOnly {
 		u.println(lazyf("✗ %s: %s", filepath.Base(path), it.detail))
 	}
-}
-
-// refilter lists again the pooled files that the converter now accepts,
-// in pool order, keeping the items and choices already there.
-func (t *convTab) refilter(u *ui) {
-	old := map[string]*convItem{}
-	for _, it := range t.items {
-		old[it.path] = it
-	}
-	t.items = nil
-	for _, p := range t.pool {
-		if !t.accepts(p) {
-			delete(t.checked, p)
-			continue
-		}
-		if it, ok := old[p]; ok {
-			t.items = append(t.items, it)
-		} else {
-			t.list(u, p)
-		}
-	}
-	t.refresh(u)
 }
 
 // markable reports whether an item has a check box: a file to convert, or
@@ -277,7 +239,7 @@ func (t *convTab) build(u *ui, tab *TFrameWidget) *TFrameWidget {
 		}
 	}))
 	clearBtn := actions.TButton(Txt(T("btn.clear")), Command(func() {
-		t.items, t.checked, t.pool = nil, map[string]bool{}, nil
+		t.items, t.checked = nil, map[string]bool{}
 		t.refresh(u)
 	}))
 	t.buttons = []interface{ Configure(...Opt) *Window }{openDir, addFile, clearBtn}
@@ -669,10 +631,6 @@ func (t *convTab) startWith(u *ui, items []*convItem, act convAction) {
 		return
 	}
 	verify := !u.cfg.SkipVerify
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	for _, it := range items {
 		u.setItemStatus(it, i18n.M("st.queued"))
 	}
@@ -681,23 +639,16 @@ func (t *convTab) startWith(u *ui, items []*convItem, act convAction) {
 	if t.conv.jobs != nil {
 		jobs = max(1, min(t.conv.jobs(u), len(items)))
 	}
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		done := t.convertAll(ctx, u, items, outDir, verify, jobs, act)
 		if act.after != nil && len(done) > 0 {
 			act.after(u, done)
 		}
-		u.setProgress(0)
 		u.setStatus(T("status.conv_done", len(done), len(items)))
-		onGUI(func() {
-			u.flush()
+		return func(bool) {
 			t.replaceRemoved(u, done)
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-		})
-	}()
+		}
+	})
 }
 
 // replaceRemoved lists, in place of the converted files whose original was
@@ -712,11 +663,6 @@ func (t *convTab) replaceRemoved(u *ui, done []converted) {
 	}
 	if len(outOf) == 0 {
 		return
-	}
-	for i, p := range t.pool {
-		if out, ok := outOf[p]; ok {
-			t.pool[i] = out
-		}
 	}
 	var items []*convItem
 	for _, it := range t.items {
@@ -851,7 +797,6 @@ func (t *convTab) convertAll(ctx context.Context, u *ui, items []*convItem, outD
 		if err != nil {
 			os.Remove(out) // incomplete or not verified
 			if ctx.Err() != nil {
-				u.logf("log.cancelled")
 				u.setItemStatus(it, i18n.M("st.cancelled"))
 				return
 			}
@@ -908,6 +853,24 @@ func (t *convTab) convertAll(ctx context.Context, u *ui, items []*convItem, outD
 	return done
 }
 
+// dropTab is the tab a dropped file goes to: cur, the tab shown, if it
+// takes the file, else the first that takes it by default. It is nil for a
+// Switch file, whose tab is not among these, and one no tab takes.
+func dropTab(tabs []*convTab, cur *convTab, path string) *convTab {
+	if cur != nil && cur.accepts(path) {
+		return cur
+	}
+	if isGameFile(path) {
+		return nil
+	}
+	for _, t := range tabs {
+		if t.accepts(path) && (t.conv.drop == nil || t.conv.drop(path)) {
+			return t
+		}
+	}
+	return nil
+}
+
 // dropPaths sends dropped files to the tabs of their formats: to the tab
 // shown if it takes the file, else to the first tab that takes it by
 // default. It then shows a tab that received files. Dropped folders
@@ -929,19 +892,10 @@ func (u *ui) dropPaths(paths []string) {
 			hasDir = true
 		}
 		walkFiles(p, u.cfg.Subfolders, func(path string) {
-			if cur != nil && (cur.accepts(path) || cur.conv.anyExt) {
-				perTab[cur] = append(perTab[cur], path)
-				return
-			}
-			if isGameFile(path) {
+			if t := dropTab(u.tabs, cur, path); t != nil {
+				perTab[t] = append(perTab[t], path)
+			} else if isGameFile(path) {
 				hasGame = true
-				return
-			}
-			for _, t := range u.tabs {
-				if t.accepts(path) && (t.conv.drop == nil || t.conv.drop(path)) {
-					perTab[t] = append(perTab[t], path)
-					break
-				}
 			}
 		})
 	}

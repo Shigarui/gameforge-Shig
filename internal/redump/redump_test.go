@@ -169,6 +169,35 @@ func TestDownloadAndCache(t *testing.T) {
 	}
 }
 
+// TestDownloadPartial: a console whose list is gone does not lose the
+// lists of the others, and keeps the list it had.
+func TestDownloadPartial(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Contains(r.URL.Path, Files["PS2"]) {
+			http.NotFound(w, r)
+			return
+		}
+		w.Write([]byte(sample))
+	}))
+	defer srv.Close()
+	base := datfile.BaseURL
+	datfile.BaseURL = srv.URL + "/"
+	defer func() { datfile.BaseURL = base }()
+
+	had := &List{Games: []Game{{Name: "Old"}}}
+	old := &DB{Lists: map[string]*List{"PS2": had}}
+	db, err := Download(context.Background(), old, []string{"PS2", "PS1"}, nil)
+	if err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("the failed list is not reported: %v", err)
+	}
+	if db == nil || !db.Has("PS1") || db.Lists["PS2"] != had {
+		t.Fatalf("lists not kept: %+v", db)
+	}
+	if db, err := Download(context.Background(), old, []string{"PS2"}, nil); db != nil || err == nil {
+		t.Errorf("all failed: %v, %v", db, err)
+	}
+}
+
 // TestRealDats parses the real databases in REDUMP_DATS.
 func TestRealDats(t *testing.T) {
 	dir := os.Getenv("REDUMP_DATS")

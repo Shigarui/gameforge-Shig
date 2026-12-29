@@ -184,14 +184,8 @@ func (u *ui) startSelfUpdate() {
 		Msg(T("upd.install.ask", v)), Detail(T("upd.install.detail"))) != "yes" {
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	u.logf("upd.install.start", v)
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		err := update.Install(ctx, v, exe, func(done, total int64) {
 			totalText := "?"
 			if total > 0 {
@@ -209,15 +203,12 @@ func (u *ui) startSelfUpdate() {
 		default:
 			result = i18n.M("upd.install.done", v)
 		}
-		u.println(result)
-		u.setProgress(0)
+		if ctx.Err() == nil { // runJob logs a cancelled download
+			u.println(result)
+		}
 		u.setStatus(result.String())
 		ok := err == nil && ctx.Err() == nil
-		onGUI(func() {
-			u.flush()
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
+		return func(bool) {
 			if !ok {
 				return
 			}
@@ -227,12 +218,36 @@ func (u *ui) startSelfUpdate() {
 				u.restart = exe
 				u.quit()
 			}
-		})
-	}()
+		}
+	})
 }
 
-// quit saves the settings and closes the window.
+// quit closes the window. While a job that can be cancelled runs, it asks
+// first, and then waits for the job to stop and remove its unfinished file;
+// closing the window once more while it waits does not wait any longer.
 func (u *ui) quit() {
+	if u.asking {
+		return
+	}
+	if u.cancelMerge != nil && !u.closing {
+		u.asking = true
+		answer := MessageBox(Parent(App), Icon("warning"), Type("yesno"), Default("no"), Title(T("app.title")),
+			Msg(T("quit.busy")), Detail(T("quit.busy.detail")))
+		u.asking = false
+		if answer != "yes" {
+			return
+		}
+		if u.cancelMerge != nil { // else it ended while the question was open
+			u.closing = true
+			u.cancelMerge()
+			return
+		}
+	}
+	u.close()
+}
+
+// close saves the settings and closes the window.
+func (u *ui) close() {
 	u.saveLayout()
 	u.cfg.Save() // a failure cannot be shown any more
 	Destroy(App)

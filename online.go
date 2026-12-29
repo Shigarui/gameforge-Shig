@@ -66,16 +66,10 @@ func (u *ui) startDownloadDB(then func()) {
 	if u.busy {
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	u.logf("db.download_start")
 	old := u.db
 
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		db, err := titledb.Download(ctx, old, func(file string, done, total int64) {
 			totalText := "?"
 			if total > 0 {
@@ -102,16 +96,13 @@ func (u *ui) startDownloadDB(then func()) {
 		default:
 			result = i18n.M("db.updated", db.Games(), db.DataDate())
 		}
-		u.println(result)
-		u.setProgress(0)
+		if ctx.Err() == nil { // runJob logs a cancelled download
+			u.println(result)
+		}
 		u.setStatus(result.String())
 		// Decided here: the deferred cancel runs before the event below.
 		ok := err == nil && ctx.Err() == nil
-		onGUI(func() {
-			u.flush()
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
+		return func(bool) {
 			if ok {
 				u.db, u.dbErr = db, nil
 				u.showDBStatus()
@@ -120,8 +111,8 @@ func (u *ui) startDownloadDB(then func()) {
 					then()
 				}
 			}
-		})
-	}()
+		}
+	})
 }
 
 // checkOnline compares the listed games with the game database, offering

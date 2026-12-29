@@ -5,9 +5,11 @@ package datfile
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -80,6 +82,37 @@ func Fetch(ctx context.Context, u, name, etag string, progress Progress, parse f
 type readerFunc func([]byte) (int, error)
 
 func (f readerFunc) Read(b []byte) (int, error) { return f(b) }
+
+// Offline reports whether a download failed without an answer from the
+// server, so that trying the next file is pointless.
+func Offline(err error) bool {
+	var u *url.Error
+	return errors.As(err, &u)
+}
+
+// Each calls fetch for every item. After an error it goes on with the next
+// item, so that one list that is gone or cannot be read does not lose the
+// others, unless stop says that the rest would fail as well. It returns how
+// many worked and the errors; if ctx is cancelled, only that.
+func Each[T any](ctx context.Context, items []T, stop func(error) bool, fetch func(T) error) (int, error) {
+	n := 0
+	var errs []error
+	for _, it := range items {
+		err := fetch(it)
+		if ctx.Err() != nil {
+			return 0, ctx.Err()
+		}
+		if err == nil {
+			n++
+			continue
+		}
+		errs = append(errs, err)
+		if stop(err) {
+			break
+		}
+	}
+	return n, errors.Join(errs...)
+}
 
 // Unquote reads a value that may be in double quotes.
 func Unquote(s string) string {

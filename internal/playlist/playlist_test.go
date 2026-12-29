@@ -1,6 +1,7 @@
 package playlist
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -46,5 +47,41 @@ func TestUpdate(t *testing.T) {
 	// A single disc gets no playlist.
 	if p, _, _ := Update(filepath.Join(dir, "Other (Disc 1).chd")); p != "" {
 		t.Error("playlist for one disc")
+	}
+}
+
+// TestUpdateOwnPlaylist: a playlist edited by hand stays; one that only
+// lists discs of the game is brought up to date.
+func TestUpdateOwnPlaylist(t *testing.T) {
+	const both = "Game (Disc 1).chd\nGame (Disc 2).chd\n"
+	for _, c := range []struct {
+		name, old string
+		kept      bool
+	}{
+		{"comments", "#EXTM3U\n#SAVEDISK:\n" + both, true},
+		{"labels", "Game (Disc 1).chd|First\nGame (Disc 2).chd|Second\n", true},
+		{"folder", "discs/Game (Disc 1).chd\ndiscs/Game (Disc 2).chd\n", true},
+		{"extra file", both + "Bonus.chd\n", true},
+		{"one disc so far", "Game (Disc 1).chd\r\n", false},
+		{"before converting", "Game (Disc 1).cue\nGame (Disc 2).cue\n", false},
+		{"empty", "", false},
+	} {
+		dir := t.TempDir()
+		for _, n := range []string{"Game (Disc 1).chd", "Game (Disc 2).chd"} {
+			os.WriteFile(filepath.Join(dir, n), nil, 0o644)
+		}
+		list := filepath.Join(dir, "Game.m3u")
+		os.WriteFile(list, []byte(c.old), 0o644)
+		path, _, err := Update(filepath.Join(dir, "Game (Disc 1).chd"))
+		got, _ := os.ReadFile(list)
+		if path != list {
+			t.Errorf("%s: path %q", c.name, path)
+		}
+		if c.kept && (!errors.Is(err, ErrKept) || string(got) != c.old) {
+			t.Errorf("%s: err %v, content %q", c.name, err, got)
+		}
+		if !c.kept && (err != nil || string(got) != both) {
+			t.Errorf("%s: err %v, content %q", c.name, err, got)
+		}
 	}
 }

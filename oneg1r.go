@@ -257,16 +257,10 @@ func (t *convTab) oneGameOneROM(u *ui) {
 func (u *ui) run1G1R(roms []romFile) {
 	regions := regionOrder(regionText(u.cfg.RegionOrder))
 	formats := keepOrder(keepText(u.cfg.DupesKeep))
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	db := u.noIntroDB()
 	u.separate()
 	u.logf("g1r.start", len(roms), regionText(u.cfg.RegionOrder))
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var files []g1rFile
 		for i := range roms {
 			if ctx.Err() != nil {
@@ -289,26 +283,17 @@ func (u *ui) run1G1R(roms []romFile) {
 			f.version = parseVersion(f.name)
 			files = append(files, f)
 		}
-		u.setProgress(0)
 		u.setStatus("")
 		var groups []g1rGroup
 		if ctx.Err() == nil {
 			groups = report1G1R(u, files, regions, formats)
 		}
-		cancelled := ctx.Err() != nil
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
+		return func(cancelled bool) {
 			if !cancelled {
 				mark1G1R(u, groups)
 			}
-		})
-	}()
+		}
+	})
 }
 
 // report1G1R shows the games in the status column and the log, and

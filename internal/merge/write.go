@@ -387,7 +387,7 @@ func verify(ctx context.Context, out *os.File, entries []*outEntry, progress fun
 		if e.sections != nil {
 			err = nsz.Decompress(ctx, out, e.outOff, e.outSize, w)
 		} else {
-			_, err = io.Copy(w, io.NewSectionReader(out, e.outOff, e.outSize))
+			_, err = copyHash(ctx, w, io.NewSectionReader(out, e.outOff, e.outSize), func(int64) {})
 		}
 		if err != nil {
 			return fmt.Errorf("%s: %w", e.name, err)

@@ -65,6 +65,51 @@ var removeFile = removeOriginal
 // compressed at a time.
 var removeMu sync.Mutex
 
+// syncFile makes sure a file is on the disk; a variable for the tests.
+var syncFile = syncToDisk
+
+// removeOriginals removes the files out was written from. out goes to the
+// disk first: the system may still hold it in memory only, and a power cut
+// after the removal would then take both.
+func (u *ui) removeOriginals(out, errKey string, paths ...string) {
+	removeMu.Lock()
+	defer removeMu.Unlock()
+	syncErr := syncFile(out)
+	for _, p := range paths {
+		err := syncErr
+		if err == nil {
+			err = removeFile(p)
+		}
+		if err != nil {
+			u.logf(errKey, filepath.Base(p), err)
+		} else {
+			u.logf("sz.deleted", filepath.Base(p))
+		}
+	}
+}
+
+// syncToDisk writes what the system still holds of a file in memory to the
+// disk, and, except on Windows, its name in the folder.
+func syncToDisk(path string) error {
+	f, err := os.OpenFile(path, os.O_RDWR, 0) // Windows wants write access
+	if err != nil {
+		return err
+	}
+	err = f.Sync()
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err != nil || runtime.GOOS == "windows" {
+		return err
+	}
+	// Some network drives cannot sync a folder; the data is safe by now.
+	if d, err := os.Open(filepath.Dir(path)); err == nil {
+		d.Sync()
+		d.Close()
+	}
+	return nil
+}
+
 // sevenZip holds the 7z tab's choices; ui is set when the tab is built.
 var sevenZip struct {
 	ui        *ui
@@ -137,7 +182,6 @@ var sevenZipConverter = &converter{
 	info:   "tab.sz.info",
 	button: "btn.sz",
 	tip:    "btn.sz.tip",
-	anyExt: true,
 	// Archives already in the chosen format are listed too, to be renamed
 	// and checked, but not compressed again.
 	accept: isROMFile,
@@ -214,14 +258,7 @@ var sevenZipConverter = &converter{
 		}
 		if del {
 			// A failure here keeps the archive: it is complete and verified.
-			removeMu.Lock()
-			err := removeFile(it.path)
-			removeMu.Unlock()
-			if err != nil {
-				u.logf("sz.delete_error", filepath.Base(it.path), err)
-			} else {
-				u.logf("sz.deleted", filepath.Base(it.path))
-			}
+			u.removeOriginals(out, "sz.delete_error", it.path)
 		}
 		return st.Size(), outSize, nil
 	},

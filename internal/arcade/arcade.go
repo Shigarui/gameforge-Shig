@@ -193,7 +193,9 @@ func (db *DB) Save(path string) error { return cachefile.Save(path, db) }
 
 // Download fetches the lists of the emulators and returns them merged
 // with old (which may be nil). Lists that did not change since old are
-// not downloaded again.
+// not downloaded again. A list that fails does not stop the others: then
+// both the databases and the error are returned; only if all fail, or ctx is
+// cancelled, are there no databases.
 func Download(ctx context.Context, old *DB, ids []string, progress datfile.Progress) (*DB, error) {
 	db := &DB{Lists: map[string]*List{}}
 	if old != nil {
@@ -201,10 +203,10 @@ func Download(ctx context.Context, old *DB, ids []string, progress datfile.Progr
 			db.Lists[id] = l
 		}
 	}
-	for _, id := range ids {
+	n, err := datfile.Each(ctx, ids, datfile.Offline, func(id string) error {
 		e, ok := EmulatorByID(id)
 		if !ok {
-			continue
+			return nil
 		}
 		etag := ""
 		if l := db.Lists[id]; l != nil {
@@ -227,13 +229,13 @@ func Download(ctx context.Context, old *DB, ids []string, progress datfile.Progr
 			return err
 		})
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if newTag == "" { // not modified
 			l := *db.Lists[id]
 			l.Checked = time.Now()
 			db.Lists[id] = &l
-			continue
+			return nil
 		}
 		list.ETag = newTag
 		list.Checked = time.Now()
@@ -244,9 +246,13 @@ func Download(ctx context.Context, old *DB, ids []string, progress datfile.Progr
 			list.Version = time.Now().Format("2006-01-02")
 		}
 		db.Lists[id] = list
+		return nil
+	})
+	if n == 0 && err != nil {
+		return nil, err
 	}
 	db.Downloaded = time.Now()
-	return db, nil
+	return db, err
 }
 
 // unzipOne reads a downloaded ZIP and returns its only (or first) file.

@@ -120,16 +120,10 @@ func shortListsNeeded(db *nointro.DB, roms []romFile) []string {
 func (u *ui) runDupes(roms []romFile, mark bool) {
 	orderText := keepText(u.cfg.DupesKeep)
 	order := keepOrder(orderText)
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	db := u.noIntroDB()
 	u.separate()
 	u.logf("dupes.start", len(roms))
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var files []dupeFile
 		for i := range roms {
 			if ctx.Err() != nil {
@@ -142,21 +136,12 @@ func (u *ui) runDupes(roms []romFile, mark bool) {
 			}
 			files = append(files, f)
 		}
-		u.setProgress(0)
 		u.setStatus("")
 		var groups []dupeGroup
 		if ctx.Err() == nil {
 			groups = reportDupes(u, files, order)
 		}
-		cancelled := ctx.Err() != nil
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
+		return func(cancelled bool) {
 			if cancelled {
 				return
 			}
@@ -166,8 +151,8 @@ func (u *ui) runDupes(roms []romFile, mark bool) {
 			} else {
 				markExtras(u, groups, orderText)
 			}
-		})
-	}()
+		}
+	})
 }
 
 // dupeKeys finds what a file is: the keys it is compared by.
@@ -179,17 +164,16 @@ func dupeKeys(ctx context.Context, u *ui, db *nointro.DB, r *romFile) dupeFile {
 	base := filepath.Base(r.item.path)
 	stem := strings.ToLower(strings.TrimSuffix(base, filepath.Ext(base)))
 	if r.err != nil {
-		f.keys = append(f.keys, "name\x00\x00"+stem)
-		return f
+		return f // unreadable: a duplicate of nothing, whatever its name
 	}
 	kind, system := "", ""
 	if r.files == 1 {
 		system = nointro.SystemOf(r.ext())
 		kind = cmp.Or(system, r.ext())
-	}
-	f.keys = append(f.keys, "name\x00"+kind+"\x00"+stem)
-	if r.files == 1 {
 		m, _ := romGame(ctx, u, db, r)
+		if !r.haveCRC && !is3DS(r.item.path) {
+			return f // a loose ROM that could not be read
+		}
 		if r.haveCRC {
 			f.keys = append(f.keys, fmt.Sprintf("crc\x00%08x\x00%d", r.crc, r.size))
 		}
@@ -206,6 +190,11 @@ func dupeKeys(ctx context.Context, u *ui, db *nointro.DB, r *romFile) dupeFile {
 				break
 			}
 		}
+	}
+	if f.game == "" {
+		// The file name counts only when the database does not know better:
+		// two revisions may be saved under one name, in two folders.
+		f.keys = append(f.keys, "name\x00"+kind+"\x00"+stem)
 	}
 	return f
 }
@@ -473,7 +462,6 @@ func (t *convTab) deleteChecked(u *ui) {
 		u.logf("del.done", filepath.Base(it.path))
 	}
 	t.items = slices.DeleteFunc(t.items, func(it *convItem) bool { return gone[it.path] })
-	t.pool = slices.DeleteFunc(t.pool, func(p string) bool { return gone[p] })
 	for p := range gone {
 		delete(t.checked, p)
 	}

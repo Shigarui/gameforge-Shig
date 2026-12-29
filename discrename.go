@@ -166,20 +166,21 @@ func (u *ui) downloadRedump(platforms []string, then func()) {
 	old := u.redumpDB()
 	u.runDownload(func(ctx context.Context, progress datfile.Progress) func() {
 		db, err := redump.Download(ctx, old, platforms, progress)
-		if err == nil {
+		if db != nil { // even if some lists failed
 			if serr := db.Save(u.redumpPath()); serr != nil {
 				u.logf("redump.save_error", serr)
 			}
 			for _, p := range platforms {
-				if l := db.Lists[p]; l != nil {
+				if l := db.Lists[p]; l != nil && (old == nil || l != old.Lists[p]) {
 					u.logf("redump.loaded", p, len(l.Games), l.Version)
 				}
 			}
-		} else if ctx.Err() == nil {
+		}
+		if err != nil && ctx.Err() == nil {
 			u.logf("redump.download_error", err)
 		}
 		return func() {
-			if err == nil {
+			if db != nil {
 				discDB.db, discDB.err = db, nil
 			}
 			u.showRedumpStatus()
@@ -192,13 +193,7 @@ func (u *ui) downloadRedump(platforms []string, then func()) {
 // returns what to do on the GUI thread once it is over; then runs after
 // that unless the download was cancelled.
 func (u *ui) runDownload(work func(ctx context.Context, progress datfile.Progress) func(), then func()) {
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		apply := work(ctx, func(file string, done, total int64) {
 			totalText := "?"
 			if total > 0 {
@@ -207,38 +202,24 @@ func (u *ui) runDownload(work func(ctx context.Context, progress datfile.Progres
 			}
 			u.setStatus(T("status.downloading", file, humanSize(done), totalText))
 		})
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
+		return func(cancelled bool) {
 			apply()
 			if cancelled {
-				u.logf("log.cancelled")
-				u.flush()
 				return
 			}
-			u.flush()
 			then()
-		})
-	}()
+		}
+	})
 }
 
 // planRenames finds the new names in the background (telling versions
 // apart may read whole tracks), then shows them and renames.
 func (t *convTab) planRenames(u *ui, items []*convItem) {
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	db := u.redumpDB()
 	u.separate()
 	u.logf("drename.start", len(items))
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var plan []discRename
 		for _, it := range items {
 			if ctx.Err() != nil {
@@ -256,22 +237,14 @@ func (t *convTab) planRenames(u *ui, items []*convItem) {
 				plan = append(plan, discRename{it, filepath.Join(filepath.Dir(it.path), newName)})
 			}
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			u.flush()
+		return func(cancelled bool) {
 			if cancelled {
-				u.logf("log.cancelled")
-				u.flush()
 				return
 			}
 			t.applyRenames(u, plan)
-		})
-	}()
+		}
+	})
 }
 
 // discName returns the new file name of a disc image, or why it keeps its
@@ -549,8 +522,8 @@ func (t *convTab) applyRenames(u *ui, plan []discRename) {
 	t.refresh(u)
 }
 
-// moved updates the tab after a file was renamed: its item, its check
-// box and, in a tab that keeps every file given (ROMs), the pool.
+// moved updates the tab after a file was renamed: its item and its
+// check box.
 func (t *convTab) moved(from, to string) {
 	for _, it := range t.items {
 		if it.path == from {
@@ -560,11 +533,6 @@ func (t *convTab) moved(from, to string) {
 	if v, ok := t.checked[from]; ok {
 		delete(t.checked, from)
 		t.checked[to] = v
-	}
-	for i, p := range t.pool {
-		if p == from {
-			t.pool[i] = to
-		}
 	}
 }
 

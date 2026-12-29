@@ -2,6 +2,7 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"context"
 	"hash/crc32"
 	"os"
@@ -145,5 +146,55 @@ func TestMarkGroups(t *testing.T) {
 	tab.items = tab.items[1:] // the .neo was deleted
 	if tab.dupesListed() {
 		t.Errorf("still listed")
+	}
+}
+
+// TestDupesKeepApart: a file that cannot be read is no duplicate of
+// anything (its good copy must not be offered for deletion), and neither
+// are two revisions saved under one file name.
+func TestDupesKeepApart(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string, data []byte) string {
+		p := filepath.Join(dir, name)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		if err := os.WriteFile(p, data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	var z bytes.Buffer
+	zw := zip.NewWriter(&z)
+	for _, n := range []string{"239-p1.p1", "239-c1.c1"} {
+		w, _ := zw.Create(n)
+		w.Write([]byte(n))
+	}
+	zw.Close()
+	rev0, rev1 := []byte("crystal rev 0"), []byte("crystal rev 1")
+	db := nointro.New(map[string]*nointro.List{"Game Boy Color": {Games: []nointro.Game{
+		{Name: "Crystal (USA)", Size: int64(len(rev0)), CRC: crc32.ChecksumIEEE(rev0)},
+		{Name: "Crystal (USA) (Rev 1)", Size: int64(len(rev1)), CRC: crc32.ChecksumIEEE(rev1)},
+	}}})
+	var files []dupeFile
+	for _, p := range []string{
+		write("blazstar.7z", []byte("not an archive")),
+		write("blazstar.zip", z.Bytes()),
+		write("Rev 0/Crystal.gbc", rev0),
+		write("Rev 1/Crystal.gbc", rev1),
+		write("a/Homebrew.gbc", []byte("unknown")),
+		write("b/Homebrew.gbc", []byte("unknown, fixed")),
+	} {
+		r := scanRom(&convItem{path: p})
+		files = append(files, dupeKeys(context.Background(), &ui{}, db, &r))
+	}
+	if files[2].game == "" || files[3].game == "" {
+		t.Fatalf("not identified: %q, %q", files[2].game, files[3].game)
+	}
+	groups := dupeGroups(files)
+	if len(groups) != 1 || filepath.Base(groups[0][0].item.path) != "Homebrew.gbc" {
+		for _, g := range groups {
+			for _, f := range g {
+				t.Errorf("in a group: %s", f.item.path)
+			}
+		}
 	}
 }

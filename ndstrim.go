@@ -55,14 +55,8 @@ func (t *convTab) trimNDS(u *ui, untrim bool) {
 	if answer != "yes" {
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	u.separate()
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var before, after int64
 		changed := 0
 		for _, it := range items {
@@ -107,22 +101,14 @@ func (t *convTab) trimNDS(u *ui, untrim bool) {
 			}
 		}
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		if !cancelled {
+		if ctx.Err() == nil {
 			u.logf("nds.summary", changed, len(items), humanSize(before), humanSize(after))
 		}
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
+		return func(bool) {
 			for _, it := range items {
 				t.conv.describe(it)
 			}
 			t.refresh(u)
-		})
-	}()
+		}
+	})
 }

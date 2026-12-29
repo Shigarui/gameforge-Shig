@@ -71,12 +71,11 @@ func TestRomName(t *testing.T) {
 	}
 }
 
-func TestMovedUpdatesPool(t *testing.T) {
-	tab := &convTab{checked: map[string]bool{"a.gbc": true}, pool: []string{"a.gbc", "a.srm"}}
+func TestMoved(t *testing.T) {
+	tab := &convTab{checked: map[string]bool{"a.gbc": true}}
 	tab.items = []*convItem{{path: "a.gbc"}}
 	tab.moved("a.gbc", "B.gbc")
-	tab.moved("a.srm", "B.srm")
-	if tab.items[0].path != "B.gbc" || !tab.checked["B.gbc"] || tab.pool[0] != "B.gbc" || tab.pool[1] != "B.srm" {
-		t.Errorf("after moving: %+v %v %v", tab.items[0], tab.checked, tab.pool)
+	if tab.items[0].path != "B.gbc" || !tab.checked["B.gbc"] {
+		t.Errorf("after moving: %+v %v", tab.items[0], tab.checked)
 	}
 }

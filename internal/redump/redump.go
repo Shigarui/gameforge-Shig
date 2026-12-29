@@ -206,7 +206,9 @@ type Progress = datfile.Progress
 
 // Download fetches the databases of the platforms and returns them merged
 // with old (which may be nil). Files that did not change since old are
-// not downloaded again.
+// not downloaded again. A list that fails does not stop the others: then
+// both the databases and the error are returned; only if all fail, or ctx is
+// cancelled, are there no databases.
 func Download(ctx context.Context, old *DB, platforms []string, progress Progress) (*DB, error) {
 	db := &DB{Lists: map[string]*List{}}
 	if old != nil {
@@ -214,10 +216,10 @@ func Download(ctx context.Context, old *DB, platforms []string, progress Progres
 			db.Lists[p] = l
 		}
 	}
-	for _, p := range platforms {
+	n, err := datfile.Each(ctx, platforms, datfile.Offline, func(p string) error {
 		file, ok := Files[p]
 		if !ok {
-			continue
+			return nil
 		}
 		etag := ""
 		if l := db.Lists[p]; l != nil {
@@ -230,21 +232,25 @@ func Download(ctx context.Context, old *DB, platforms []string, progress Progres
 			return err
 		})
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if newTag == "" { // not modified
 			l := *db.Lists[p]
 			l.Checked = time.Now()
 			db.Lists[p] = &l
-			continue
+			return nil
 		}
 		list.ETag = newTag
 		list.Checked = time.Now()
 		db.Lists[p] = list
+		return nil
+	})
+	if n == 0 && err != nil {
+		return nil, err
 	}
 	db.Downloaded = time.Now()
 	db.build()
-	return db, nil
+	return db, err
 }
 
 // Oldest is when the list checked longest ago was downloaded or found

@@ -2,6 +2,22 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.28.1] - Unreleased
+
+### Fixed
+- **Check ▾ → Duplicates** no longer counts a file it cannot read as a duplicate of a file with the same name: it could keep a damaged archive and check the good one for deletion.
+- Two versions of a game saved under the same file name, in different folders, are no longer duplicates when the No-Intro database tells them apart.
+- With "delete the originals" on, the converted file is written through to the disk before its original is removed, so that a power cut right after a conversion cannot take both. When that fails, the original stays.
+- **Cancel** also stops the check of a merged NSP. The check used to run to the end and the merge was reported as done.
+- Converting the discs of a game no longer replaces an `.m3u` playlist edited by hand (with labels, comments, folders or other files). It stays as it is, and the log says so.
+- Closing the window while a task runs asks first, then waits for the task to stop and remove its unfinished file. It used to close at once, which lost the work and could leave a large `.part` file behind.
+- Disc images dropped on the window while the ROMs tab is open go to the Discs tab, instead of being ignored.
+- When one of the downloaded lists (Redump, No-Intro, arcade sets, RetroAchievements) fails, the others are still updated and kept, and the log names the error.
+- A `.rewrite.tmp` file left by a crash no longer keeps the header tools from working on that ROM.
+
+### Changed
+- A cancelled batch logs "Cancelled" once, instead of once per file being converted.
+
 ## [2.28.0] - 2026-12-28
 
 ### Added

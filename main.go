@@ -58,6 +58,8 @@ type ui struct {
 	updateNote  *TLabelWidget  // the notice of a new version, in the top row
 	updateBtn   *TButtonWidget // installs the new version, next to the notice
 	restart     string         // the program to start once the window is closed
+	asking      bool           // quit is asking about the running job
+	closing     bool           // the window closes once the job has stopped
 	themeBox    *TComboboxWidget
 	compress    *TCheckbuttonWidget
 	compressVar *VariableOpt
@@ -303,12 +305,7 @@ func (u *ui) recoverPanic() {
 		return
 	}
 	u.logf("log.panic", brand.Name, p)
-	onGUI(func() {
-		u.flush()
-		u.cancelMerge = nil
-		enable(u.cancelBtn, false)
-		u.setBusy(false)
-	})
+	onGUI(u.endJob)
 }
 
 // nativeDialogs reports whether the system file dialogs can be used: on
@@ -1624,14 +1621,7 @@ func (u *ui) startMerge() {
 	}
 	patch := u.cfg.ApplyUpdate && u.keys != nil
 
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
-
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		ok := 0
 		for i, g := range games {
 			sel := selected[g]
@@ -1681,7 +1671,6 @@ func (u *ui) startMerge() {
 			}, u.println)
 			if err != nil {
 				if ctx.Err() != nil {
-					u.logf("log.cancelled")
 					break
 				}
 				u.logf("log.merge_error", err)
@@ -1699,15 +1688,9 @@ func (u *ui) startMerge() {
 			u.logf(key, time.Since(start).Round(time.Second), filepath.Base(out),
 				humanSize(res.InputSize), humanSize(res.OutputSize), saved)
 		}
-		u.setProgress(0)
 		u.setStatus(T("status.done", ok, len(games)))
-		onGUI(func() {
-			u.flush()
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-		})
-	}()
+		return nil
+	})
 }
 
 // startCheck verifies an existing NSP or NSZ in the background.
@@ -1728,15 +1711,9 @@ func (u *ui) startCheck(paths []string) {
 	if u.busy || len(paths) == 0 {
 		return
 	}
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	keys := u.keys
 
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		var ok int
 		var bad []string
 		var result i18n.Message
@@ -1780,7 +1757,9 @@ func (u *ui) startCheck(paths []string) {
 			default:
 				result = i18n.M("check.ok", name, res.NCAs)
 			}
-			u.println(result)
+			if ctx.Err() == nil { // runJob logs a cancelled check
+				u.println(result)
+			}
 			switch {
 			case ctx.Err() != nil:
 			case err != nil || res.Problems > 0:
@@ -1797,15 +1776,9 @@ func (u *ui) startCheck(paths []string) {
 				u.logf("check.summary_bad", name)
 			}
 		}
-		u.setProgress(0)
 		u.setStatus(result.String())
-		onGUI(func() {
-			u.flush()
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-		})
-	}()
+		return nil
+	})
 }
 
 // println appends a line to the log; safe to call from any goroutine. The

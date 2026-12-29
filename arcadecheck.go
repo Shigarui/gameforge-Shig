@@ -76,21 +76,22 @@ func (u *ui) downloadArcade(ids []string, then func()) {
 	old := u.arcadeLists()
 	u.runDownload(func(ctx context.Context, progress datfile.Progress) func() {
 		db, err := arcade.Download(ctx, old, ids, progress)
-		if err == nil {
+		if db != nil { // even if some lists failed
 			if serr := db.Save(u.arcadePath()); serr != nil {
 				u.logf("arcade.save_error", serr)
 			}
 			for _, id := range ids {
 				e, _ := arcade.EmulatorByID(id)
-				if l := db.Lists[id]; l != nil {
+				if l := db.Lists[id]; l != nil && (old == nil || l != old.Lists[id]) {
 					u.logf("arcade.loaded", e.Name, len(l.Sets), l.Version)
 				}
 			}
-		} else if ctx.Err() == nil {
+		}
+		if err != nil && ctx.Err() == nil {
 			u.logf("arcade.download_error", err)
 		}
 		return func() {
-			if err == nil {
+			if db != nil {
 				arcadeDB.db = db
 			}
 		}
@@ -182,16 +183,10 @@ func setArchive(dir, name string) string {
 
 // runArcade checks the archives in the background and shows the results.
 func (u *ui) runArcade(emu arcade.Emulator, items []*convItem) {
-	ctx, cancel := context.WithCancel(context.Background())
-	u.cancelMerge = cancel
-	u.setBusy(true)
-	enable(u.cancelBtn, true)
 	list := u.arcadeLists().Lists[emu.ID]
 	u.logf("arcade.start", len(items), emu.Name, list.Version)
 	neo := u.noIntroDB() // for .neo files, which are not arcade sets
-	go func() {
-		defer u.recoverPanic()
-		defer cancel()
+	u.runJob(func(ctx context.Context) func(bool) {
 		read := map[string][]arcade.File{} // other sets' archives, read once
 		complete := 0
 		for i, it := range items {
@@ -256,22 +251,12 @@ func (u *ui) runArcade(emu arcade.Emulator, items []*convItem) {
 				u.logf("arcade.disks", base, r.Set.Disks) // a list saved before the CHDs had names
 			}
 		}
-		u.setProgress(0)
 		u.setStatus("")
-		cancelled := ctx.Err() != nil
-		if !cancelled {
+		if ctx.Err() == nil {
 			u.logf("arcade.summary", complete, len(items), emu.Name)
 		}
-		onGUI(func() {
-			u.cancelMerge = nil
-			enable(u.cancelBtn, false)
-			u.setBusy(false)
-			if cancelled {
-				u.logf("log.cancelled")
-			}
-			u.flush()
-		})
-	}()
+		return nil
+	})
 }
 
 // missingChds returns the CHDs of a set not in the folder, where the

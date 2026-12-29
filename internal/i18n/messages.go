@@ -1365,6 +1365,13 @@ var messages = map[string]msg{
 		"♪ Liste %s (%d disques)",
 		"♪ Lista %s (%d discos)",
 	},
+	"log.m3u_kept": {
+		"♪ Playlist %s kept as it is: it was edited by hand",
+		"♪ Playlist %s mantida como está: ela foi editada à mão",
+		"♪ Playlist %s bleibt, wie sie ist: Sie wurde von Hand bearbeitet",
+		"♪ Liste %s laissée telle quelle : elle a été modifiée à la main",
+		"♪ Lista %s sin cambios: se editó a mano",
+	},
 	"chd.row_gd": {
 		"GD-ROM image, %d track(s), %s",
 		"Imagem de GD-ROM, %d faixa(s), %s",
@@ -1759,6 +1766,20 @@ var messages = map[string]msg{
 		"✓ {app} %s ist installiert; es läuft ab dem nächsten Start der App.",
 		"✓ {app} %s est installé ; il se lance au prochain démarrage de l'application.",
 		"✓ {app} %s está instalado; se abre la próxima vez que se inicie la aplicación.",
+	},
+	"quit.busy": {
+		"A task is still running. Cancel it and close?",
+		"Uma tarefa ainda está em andamento. Cancelar e fechar?",
+		"Es läuft noch eine Aufgabe. Abbrechen und schließen?",
+		"Une tâche est encore en cours. L'annuler et fermer ?",
+		"Todavía hay una tarea en curso. ¿Cancelarla y cerrar?",
+	},
+	"quit.busy.detail": {
+		"Files already finished stay. The one being written is discarded.",
+		"Os arquivos já prontos ficam. O que está sendo gravado é descartado.",
+		"Bereits fertige Dateien bleiben. Die gerade geschriebene wird verworfen.",
+		"Les fichiers déjà terminés restent. Celui en cours d'écriture est abandonné.",
+		"Los archivos ya terminados se quedan. El que se está escribiendo se descarta.",
 	},
 	"upd.install.restart": {
 		"{app} %s is installed. Restart now?",

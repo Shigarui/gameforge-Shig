@@ -57,9 +57,6 @@ func TestSevenZipConverter(t *testing.T) {
 	if strings.Join(listed, ",") != "Game (USA).gbc,sf2.zip" {
 		t.Fatalf("listed %v", listed)
 	}
-	if len(tab.pool) != 4 {
-		t.Errorf("pool has %d files", len(tab.pool))
-	}
 
 	for _, it := range tab.items {
 		out := filepath.Join(dir, sevenZipConverter.outName(it))

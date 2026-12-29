@@ -152,8 +152,13 @@ import (
 // T-01304H is T-1304H). Both conversion tabs show the console of a disc
 // image in a ZIP or 7z, and CDs made from 2048-byte ISOs or from
 // single-file images without gaps in the CUE sheet are found by their data
-// too.
-const appVersion = "2.28.0"
+// too. 2.28.1 no longer offers unreadable files or other revisions as
+// duplicates, writes a converted file to the disk before removing its
+// original, keeps playlists edited by hand, and stops the check of a merged
+// NSP on Cancel; background jobs share one function (runJob). It also asks
+// before closing during a job, sends discs dropped on the ROMs tab to Discs,
+// and keeps the lists that were downloaded when another one fails.
+const appVersion = "2.28.1"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL

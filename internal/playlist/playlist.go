@@ -4,6 +4,8 @@ package playlist
 
 import (
 	"bytes"
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -29,10 +31,27 @@ func Disc(name string) (game string, n int, ok bool) {
 	return game, n, game != ""
 }
 
+// ErrKept is returned for a playlist left as it is: it holds more than the
+// discs of its game, such as labels, comments or paths.
+var ErrKept = errors.New("the playlist was edited by hand")
+
+// onlyDiscs reports whether a playlist holds nothing but file names of the
+// game's discs, so that writing it again loses nothing.
+func onlyDiscs(list []byte, game string) bool {
+	for line := range strings.Lines(string(list)) {
+		line = strings.TrimSpace(line)
+		if g, _, ok := Disc(line); line != "" && (!ok || !strings.EqualFold(g, game) || strings.Contains(line, "|")) {
+			return false
+		}
+	}
+	return true
+}
+
 // Update writes, next to the disc image file, the playlist of all discs of
 // its game found in that folder with the same extension, when there are at
 // least two. It returns the playlist's path and its discs, or "" when no
-// playlist applies or the existing one is already up to date.
+// playlist applies or the existing one is already up to date. A playlist
+// edited by hand stays, with ErrKept.
 func Update(file string) (string, []string, error) {
 	dir, ext := filepath.Dir(file), filepath.Ext(file)
 	game, _, ok := Disc(filepath.Base(file))
@@ -67,8 +86,15 @@ func Update(file string) (string, []string, error) {
 		b.WriteString(d.name + "\n")
 	}
 	path := filepath.Join(dir, game+".m3u")
-	if old, err := os.ReadFile(path); err == nil && bytes.Equal(old, b.Bytes()) {
+	old, err := os.ReadFile(path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+	case err != nil:
+		return "", nil, err
+	case bytes.Equal(old, b.Bytes()):
 		return "", nil, nil
+	case !onlyDiscs(old, game):
+		return path, names, ErrKept
 	}
 	return path, names, os.WriteFile(path, b.Bytes(), 0o644)
 }

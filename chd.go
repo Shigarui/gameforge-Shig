@@ -90,13 +90,7 @@ var chdConverter = &converter{
 			return in, outSize, err
 		}
 		// A failure here keeps the new file: it is complete and verified.
-		for _, p := range sources {
-			if err := removeFile(p); err != nil {
-				u.logf("disc.delete_error", filepath.Base(p), err)
-			} else {
-				u.logf("sz.deleted", filepath.Base(p))
-			}
-		}
+		u.removeOriginals(out, "disc.delete_error", sources...)
 		return in, outSize, nil
 	},
 	extra: func(u *ui, parent *TFrameWidget) []Widget {
@@ -258,6 +252,8 @@ var chdConverter = &converter{
 			seen[key] = true
 			path, discs, err := playlist.Update(d.out)
 			switch {
+			case errors.Is(err, playlist.ErrKept):
+				u.logf("log.m3u_kept", filepath.Base(path))
 			case err != nil:
 				u.logf("log.merge_error", err)
 			case path != "":
