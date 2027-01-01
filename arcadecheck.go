@@ -98,8 +98,9 @@ func (u *ui) downloadArcade(ids []string, then func()) {
 	}, then)
 }
 
-// isArchive reports whether a file is a ZIP or a 7z.
-func isArchive(path string) bool { return hasExt(path, []string{".zip", ".7z"}) }
+// isSetArchive reports whether a file is a ZIP or a 7z, which emulators
+// load arcade sets from (not from a RAR).
+func isSetArchive(path string) bool { return hasExt(path, []string{".zip", ".7z"}) }
 
 // checkArcade checks the checked ZIPs and 7z files of the ROMs tab as sets
 // of an emulator, downloading its list first if the user agrees.
@@ -113,7 +114,7 @@ func (t *convTab) checkArcade(u *ui, id string) {
 	}
 	var items []*convItem
 	for _, it := range t.items {
-		if markable(it) && isArchive(it.path) {
+		if markable(it) && isSetArchive(it.path) {
 			items = append(items, it)
 		}
 	}

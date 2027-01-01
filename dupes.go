@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -158,9 +157,7 @@ func (u *ui) runDupes(roms []romFile, mark bool) {
 // dupeKeys finds what a file is: the keys it is compared by.
 func dupeKeys(ctx context.Context, u *ui, db *nointro.DB, r *romFile) dupeFile {
 	f := dupeFile{item: r.item}
-	if st, err := os.Stat(r.item.path); err == nil {
-		f.size = st.Size()
-	}
+	f.size = filesSize(fileParts(r.item.path))
 	base := filepath.Base(r.item.path)
 	stem := strings.ToLower(strings.TrimSuffix(base, filepath.Ext(base)))
 	if r.err != nil {
@@ -423,9 +420,7 @@ func (t *convTab) deleteChecked(u *ui) {
 			continue
 		}
 		items = append(items, it)
-		if st, err := os.Stat(it.path); err == nil {
-			size += st.Size()
-		}
+		size += filesSize(fileParts(it.path))
 		if len(lines) < 15 {
 			lines = append(lines, filepath.Base(it.path))
 		}
@@ -450,16 +445,18 @@ func (t *convTab) deleteChecked(u *ui) {
 	gone := map[string]bool{}
 	var freed int64
 	for _, it := range items {
-		st, _ := os.Stat(it.path)
-		if err := removeFile(it.path); err != nil {
-			u.logf("del.error", filepath.Base(it.path), err)
-			continue
+		for _, p := range fileParts(it.path) {
+			n := filesSize([]string{p})
+			if err := removeFile(p); err != nil {
+				u.logf("del.error", filepath.Base(p), err)
+				continue
+			}
+			if p == it.path {
+				gone[p] = true
+			}
+			freed += n
+			u.logf("del.done", filepath.Base(p))
 		}
-		gone[it.path] = true
-		if st != nil {
-			freed += st.Size()
-		}
-		u.logf("del.done", filepath.Base(it.path))
 	}
 	t.items = slices.DeleteFunc(t.items, func(it *convItem) bool { return gone[it.path] })
 	for p := range gone {

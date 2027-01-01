@@ -16,6 +16,7 @@ import (
 	"romsmith/internal/discinfo"
 	"romsmith/internal/i18n"
 	"romsmith/internal/playlist"
+	"romsmith/internal/rar"
 	"romsmith/internal/xiso"
 )
 
@@ -35,13 +36,15 @@ var chdConverter = &converter{
 	info:   "tab.chd.info",
 	button: "btn.convert",
 	tip:    "btn.chd.tip",
-	exts:   []string{".cue", ".gdi", ".iso", ".chd", ".cso", ".zso", ".gcm", ".rvz", ".nrg", ".cdi", ".ecm", ".zip", ".7z", ".wbfs"},
+	exts:   []string{".cue", ".gdi", ".iso", ".chd", ".cso", ".zso", ".gcm", ".rvz", ".nrg", ".cdi", ".ecm", ".zip", ".7z", ".rar", ".wbfs"},
 	accept: func(path string) bool {
 		switch {
 		case hasExt(path, []string{".gcm"}):
 			return isNintendoDisc(path)
 		case hasExt(path, []string{".ecm"}):
 			return ecmListed(path)
+		case rar.LaterPart(path):
+			return false
 		case isArchive(path):
 			inner, _, _ := archiveDisc(path)
 			return inner != ""
@@ -49,13 +52,13 @@ var chdConverter = &converter{
 		return true
 	},
 	types: []FileType{
-		{TypeName: "CUE/GDI/ISO/CHD/CSO/ZSO/GCM/RVZ/WBFS/NRG/CDI/ECM/ZIP/7Z", Extensions: []string{".cue", ".gdi", ".iso", ".chd", ".cso", ".zso", ".gcm", ".rvz", ".wbfs", ".nrg", ".cdi", ".ecm", ".zip", ".7z"}},
+		{TypeName: "CUE/GDI/ISO/CHD/CSO/ZSO/GCM/RVZ/WBFS/NRG/CDI/ECM/ZIP/7Z/RAR", Extensions: []string{".cue", ".gdi", ".iso", ".chd", ".cso", ".zso", ".gcm", ".rvz", ".wbfs", ".nrg", ".cdi", ".ecm", ".zip", ".7z", ".rar"}},
 		{TypeName: "CUE (CD)", Extensions: []string{".cue"}},
 		{TypeName: "GDI (Dreamcast)", Extensions: []string{".gdi"}},
 		{TypeName: "NRG (Nero)", Extensions: []string{".nrg"}},
 		{TypeName: "CDI (DiscJuggler)", Extensions: []string{".cdi"}},
 		{TypeName: "ECM", Extensions: []string{".ecm"}},
-		{TypeName: "ZIP/7Z", Extensions: []string{".zip", ".7z"}},
+		{TypeName: "ZIP/7Z/RAR", Extensions: []string{".zip", ".7z", ".rar"}},
 		{TypeName: "ISO", Extensions: []string{".iso"}},
 		{TypeName: "CHD", Extensions: []string{".chd"}},
 		{TypeName: "CSO/ZSO", Extensions: []string{".cso", ".zso"}},
@@ -265,7 +268,7 @@ var chdConverter = &converter{
 
 // discSources lists the files a disc image is read from, which "delete
 // the originals" removes: a CUE or GDI sheet and its track files (as
-// name.ecm when only that is there), the parts of a split WBFS image, or
+// name.ecm when only that is there), the parts of a split WBFS image or RAR, or
 // the one file.
 func discSources(it *convItem) []string {
 	files := []string{it.path}
@@ -284,6 +287,7 @@ func discSources(it *convItem) []string {
 	}
 	switch {
 	case it.kind == "archive":
+		return fileParts(it.path)
 	case hasExt(it.path, chd.ImageExts):
 		tracks, _ := chd.ParseImage(it.path)
 		for _, t := range tracks {

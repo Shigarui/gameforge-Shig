@@ -19,7 +19,6 @@ import (
 	"romsmith/internal/arcade"
 	"romsmith/internal/nointro"
 	"romsmith/internal/retroach"
-	"romsmith/internal/sevenzip"
 )
 
 // raState is the local copy of the RetroAchievements game lists, loaded
@@ -291,7 +290,7 @@ func (t *convTab) checkRA(u *ui) {
 // single ROM of a known console or a .neo (a whole Neo Geo game, not a
 // set). The set is the lists' one, nil if they do not know the name.
 func (t *convTab) raArcadeSet(u *ui, it *convItem, r romFile, console int) (*arcade.Set, bool) {
-	if !isArchive(it.path) || r.err != nil || r.files == 0 || r.files == 1 && (console != 0 || r.ext() == ".neo") {
+	if !isSetArchive(it.path) || r.err != nil || r.files == 0 || r.files == 1 && (console != 0 || r.ext() == ".neo") {
 		return nil, false
 	}
 	if s := t.arcadeSet(u, it); s != nil {
@@ -457,12 +456,12 @@ func raCheck(ctx context.Context, db *retroach.DB, r romFile) raOutcome {
 }
 
 // romReader gives random access to a ROM: the file itself, or the ROM
-// inside a ZIP or 7z, unpacked to memory or, when large (DS), to a
+// inside a ZIP, 7z or RAR, unpacked to memory or, when large (DS), to a
 // temporary file. done releases it.
 func romReader(ctx context.Context, r romFile) (io.ReaderAt, int64, func(), error) {
 	path := r.item.path
 	ext := strings.ToLower(filepath.Ext(path))
-	if ext != ".zip" && ext != ".7z" {
+	if ext != ".zip" && ext != ".7z" && ext != ".rar" {
 		f, err := os.Open(path)
 		if err != nil {
 			return nil, 0, nil, err
@@ -507,9 +506,9 @@ func romReader(ctx context.Context, r romFile) (io.ReaderAt, int64, func(), erro
 			cleanup()
 			return nil, 0, nil, err
 		}
-	case ".7z":
+	case ".7z", ".rar":
 		var werr error
-		_, err := sevenzip.Extract(ctx, path, func(name string, n int64) io.Writer {
+		_, err := extractArchive(ctx, path, func(name string, n int64) io.Writer {
 			if name != r.inner {
 				return nil
 			}

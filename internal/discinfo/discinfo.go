@@ -84,6 +84,14 @@ func Detect(read func(lba int) ([]byte, error)) string { return detect(read) }
 // or 2048-byte sectors, which may begin with audio or a pregap. It returns
 // "" if b holds no marks of a console, or ends before them.
 func FromPrefix(b []byte) string {
+	if len(b) >= 0x20 { // the magic words of Nintendo's discs
+		switch {
+		case binary.BigEndian.Uint32(b[0x1c:]) == 0xc2339f3d:
+			return GameCube
+		case binary.BigEndian.Uint32(b[0x18:]) == 0x5d1c9ea3:
+			return Wii
+		}
+	}
 	sync := []byte("\x00\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x00")
 	size := 2048
 	for off := 0; off+2352 <= len(b); off += 2352 {

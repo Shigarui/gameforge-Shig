@@ -52,7 +52,7 @@ type ui struct {
 	laterJobs    []*convItem // items with something to read in the background
 	laterRunning bool
 
-	keysEntry   *TEntryWidget
+	keysLabel   *TLabelWidget
 	keysStatus  *TLabelWidget
 	langBox     *TComboboxWidget
 	updateNote  *TLabelWidget  // the notice of a new version, in the top row
@@ -467,33 +467,15 @@ func (u *ui) selectTab(name string) {
 	}
 }
 
-// buildSwitchTab fills the Nintendo Switch tab: prod.keys, the file list,
-// the merge options and the merge button. It returns the widest row.
+// buildSwitchTab fills the Nintendo Switch tab: the file list, the merge
+// options, prod.keys and the merge button. It returns the widest row.
 func (u *ui) buildSwitchTab(tab *TFrameWidget) *TFrameWidget {
 	GridColumnConfigure(tab.Window, 0, Weight(1))
-	GridRowConfigure(tab.Window, 3, Weight(1))
-
-	keys := tab.TFrame()
-	Grid(keys, Row(0), Column(0), edges)
-	GridColumnConfigure(keys.Window, 1, Weight(1))
-	Grid(keys.TLabel(Txt("prod.keys")), Row(0), Column(0), pad)
-	u.keysEntry = keys.TEntry(Textvariable(u.keysPath))
-	Bind(u.keysEntry, "<Return>", Command(func() { u.loadKeys(u.keysEntry.Textvariable()) }))
-	Grid(u.keysEntry, Row(0), Column(1), edges, pad)
-	keysBtn := keys.TButton(Txt(T("btn.browse")), Command(func() {
-		types := []FileType{{TypeName: "prod.keys", Extensions: []string{".keys", ".txt"}}}
-		if p := u.openFile(types, keysDir(), false); p != "" {
-			u.loadKeys(p)
-		}
-	}))
-	Grid(keysBtn, Row(0), Column(2), pad)
-	u.keysStatus = keys.TLabel(Wraplength("240m"), Justify("left"))
-	Grid(u.keysStatus, Row(1), Column(0), Columnspan(3), Sticky("we"), pad)
-	wrapToWidth(u.keysStatus)
+	GridRowConfigure(tab.Window, 1, Weight(1))
 
 	// List actions.
 	actions := tab.TFrame()
-	Grid(actions, Row(2), Column(0), Sticky("w"))
+	Grid(actions, Row(0), Column(0), Sticky("w"))
 	openDir := actions.TButton(Txt(T("btn.open_folder")), Command(func() {
 		if p := u.openFolder(true); p != "" {
 			u.followInput("switch", []string{p})
@@ -541,19 +523,23 @@ func (u *ui) buildSwitchTab(tab *TFrameWidget) *TFrameWidget {
 	renameBtn := actions.TButton(Txt(T("btn.rename")), Command(u.renameFiles))
 	setTooltip(renameBtn, T("btn.rename.tip"))
 	gridRow(openDir, addFile, clearBtn, actions.TSeparator(Orient("vertical")), checkBtn, renameBtn, actions.TSeparator(Orient("vertical")), u.onlineBtn, u.dbStatus)
-	u.addButtons = []*TButtonWidget{openDir, addFile, clearBtn, keysBtn, renameBtn}
 
 	listFrame := tab.TFrame()
-	Grid(listFrame, Row(3), Column(0), Sticky("news"), pad)
+	Grid(listFrame, Row(1), Column(0), Sticky("news"), pad)
 	u.tree = u.buildTree(listFrame)
 
 	optRow := tab.TFrame()
-	Grid(optRow, Row(4), Column(0), Sticky("w"))
+	Grid(optRow, Row(2), Column(0), Sticky("w"))
 	u.buildCompressionOptions(optRow)
 	Grid(u.compress, optRow.TLabel(Txt(T("opt.level"))), u.levelBox, optRow.TSeparator(Orient("vertical")), u.applyRow, Sticky("ns"), pad)
 
+	keysRow := tab.TFrame()
+	Grid(keysRow, Row(3), Column(0), Sticky("w"))
+	keysBtn := u.buildKeysRow(keysRow)
+	u.addButtons = []*TButtonWidget{openDir, addFile, clearBtn, keysBtn, renameBtn}
+
 	run := tab.TFrame()
-	Grid(run, Row(5), Column(0), edges)
+	Grid(run, Row(4), Column(0), edges)
 	GridColumnConfigure(run.Window, 0, Weight(1))
 	u.summary = run.TLabel()
 	Grid(u.summary, Row(0), Column(0), Sticky("w"), pad)
@@ -962,30 +948,54 @@ func (u *ui) initialKeysPath() string {
 	return ""
 }
 
+// readProdKeys reads a prod.keys file, which must hold at least the key of
+// the NCA headers.
+func readProdKeys(path string) (*nx.Keys, error) {
+	k, err := nx.LoadKeys(path)
+	if err == nil {
+		_, err = k.HeaderKey()
+	}
+	if err != nil {
+		return nil, err
+	}
+	return k, nil
+}
+
 func (u *ui) loadKeys(path string) {
-	path = strings.TrimSpace(path)
 	u.keysPath = path
-	u.keysEntry.Configure(Textvariable(path))
 	u.keys, u.keysErr = nil, nil
 	if path != "" {
-		k, err := nx.LoadKeys(path)
-		if err == nil {
-			_, err = k.HeaderKey()
-		}
-		if err != nil {
-			u.keysErr = err
-		} else {
-			u.keys = k
-			if u.cfg.KeysPath != path {
-				u.cfg.KeysPath = path
-				u.saveConfig()
-			}
+		u.keys, u.keysErr = readProdKeys(path)
+		if u.keys != nil && u.cfg.KeysPath != path {
+			u.cfg.KeysPath = path
+			u.saveConfig()
 		}
 	}
 	u.updateKeysStatus()
 	if u.keys != nil && len(u.paths) > 0 {
 		u.reanalyze()
 	}
+}
+
+// buildKeysRow shows whether prod.keys is loaded, with a button to choose
+// it, below the list like the Wii common key in the Discs tab.
+func (u *ui) buildKeysRow(parent *TFrameWidget) *TButtonWidget {
+	u.keysLabel = parent.TLabel(Txt("prod.keys:"))
+	u.keysStatus = parent.TLabel()
+	browse := parent.TButton(Txt(T("btn.browse")), Command(func() {
+		types := []FileType{{TypeName: "prod.keys", Extensions: []string{".keys", ".txt"}}}
+		p := u.openFile(types, keysDir(), false)
+		if p == "" {
+			return
+		}
+		if _, err := readProdKeys(p); err != nil {
+			MessageBox(Parent(App), Icon("error"), Title(T("app.title")), Msg(err.Error()))
+			return
+		}
+		u.loadKeys(p)
+	}))
+	Grid(u.keysLabel, u.keysStatus, browse, Sticky("w"), pad)
+	return browse
 }
 
 // compressionLevels maps the config value to the zstd level; the order is
@@ -1073,19 +1083,34 @@ func (u *ui) updateCompressionOptions() {
 	enableCombo(u.levelBox, u.compressing() && !u.busy)
 }
 
+// updateKeysStatus shows the state of prod.keys in a few words, with the
+// details and the file's path in the tooltip.
 func (u *ui) updateKeysStatus() {
 	u.updateCompressionOptions()
+	var status, tip string
+	file := filepath.Base(u.keysPath)
 	switch {
-	case u.keys != nil && u.keys.Newest() >= 0 && !nx.KnownKey(u.keys.Newest()):
-		u.keysStatus.Configure(Txt(T("keys.loaded_newer", u.keys.Count(), fmt.Sprintf("%02x", u.keys.Newest()), nx.LastKnownFirmware())))
 	case u.keys != nil:
 		rev := u.keys.Newest()
-		u.keysStatus.Configure(Txt(T("keys.loaded", u.keys.Count(), nx.KeyFirmware(rev), fmt.Sprintf("%02x", max(rev, 0)))))
+		hex := fmt.Sprintf("%02x", max(rev, 0))
+		if rev >= 0 && !nx.KnownKey(rev) {
+			status = T("keys.short_newer", nx.LastKnownFirmware(), file)
+			tip = T("keys.loaded_newer", u.keys.Count(), hex, nx.LastKnownFirmware())
+		} else {
+			status = T("keys.short", nx.KeyFirmware(rev), file)
+			tip = T("keys.loaded", u.keys.Count(), nx.KeyFirmware(rev), hex)
+		}
+		tip += "\n\n" + u.keysPath
 	case u.keysErr != nil:
-		u.keysStatus.Configure(Txt("⚠ " + u.keysErr.Error()))
+		status = "⚠ " + T("keys.short_bad", file)
+		tip = u.keysErr.Error()
 	default:
-		u.keysStatus.Configure(Txt(T("keys.not_found")))
+		status = "⚠ " + T("keys.short_missing")
+		tip = T("keys.not_found")
 	}
+	u.keysStatus.Configure(Txt(status))
+	setTooltip(u.keysLabel, tip)
+	setTooltip(u.keysStatus, tip)
 }
 
 // openFile asks for one file. With remember the dialog starts in, and then
@@ -1571,7 +1596,6 @@ func (u *ui) setBusy(b bool) {
 	enable(u.verify, !b)
 	enable(u.onlineBtn, !b)
 	enable(u.checkBtn, !b)
-	enable(u.keysEntry, !b)
 	if u.updateBtn != nil {
 		enable(u.updateBtn, !b)
 	}

@@ -2,6 +2,16 @@
 
 All notable changes to Romsmith. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): the minor number grows with new features, the patch number with small fixes.
 
+## [2.29.0] - 2027-01-01
+
+### Added
+- RAR archives are read in both conversion tabs, also in several parts (`.part1.rar`… or `.rar`, `.r00`…): a disc image inside becomes a CHD, CSO, ZSO or RVZ in the Discs tab, and ROMs become a 7z or ZIP in the ROMs tab, where **Rename…** and the checks work on them too (except the arcade set checks). RARs are only read, never written, and password-protected ones are refused.
+- GameCube and Wii images inside a ZIP, 7z or RAR are converted to RVZ. They were refused before.
+
+### Changed
+- `.gcm` images inside an archive are found.
+- In the Nintendo Switch tab, `prod.keys` is below the list, like the Wii common key in the Discs tab: its state in a few words and **Browse…**. The details and the path are in the tooltip, and the list has more room. The path can no longer be typed, and a file without usable keys is refused, keeping the keys already loaded.
+
 ## [2.28.1] - 2026-12-29
 
 ### Fixed
@@ -467,6 +477,7 @@ All notable changes to Romsmith. The format follows [Keep a Changelog](https://k
 
 nspmerge: merging Nintendo Switch base games, updates and DLCs, with NSZ compression.
 
+[2.29.0]: https://github.com/tschertel/romsmith/releases/tag/v2.29.0
 [2.28.1]: https://github.com/tschertel/romsmith/releases/tag/v2.28.1
 [2.28.0]: https://github.com/tschertel/romsmith/releases/tag/v2.28.0
 [2.27.0]: https://github.com/tschertel/romsmith/releases/tag/v2.27.0

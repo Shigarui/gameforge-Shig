@@ -21,6 +21,7 @@ import (
 	"romsmith/internal/gameart"
 	"romsmith/internal/i18n"
 	"romsmith/internal/nointro"
+	"romsmith/internal/rar"
 	"romsmith/internal/sevenzip"
 )
 
@@ -119,12 +120,14 @@ var sevenZip struct {
 }
 
 // isROMFile tells the files the ROMs tab lists: cartridge ROMs of the
-// consoles it knows, and ZIP and 7z archives. Saves, states, images and
+// consoles it knows, and ZIP, 7z and RAR archives. Saves, states, images and
 // the like next to them are left out. A .bin is a cartridge ROM (Mega
 // Drive, Atari…) unless a CUE or GDI sheet is next to it: then it is a
 // disc's track.
 func isROMFile(path string) bool {
 	switch ext := extOf(path); {
+	case ext == ".rar":
+		return !rar.LaterPart(path)
 	case ext == ".zip" || ext == ".7z" || romPlatforms[ext] != "" || nointro.SystemOf(ext) != "" || is3DS(path):
 		return ext != ".bin"
 	case ext == ".bin":
@@ -204,7 +207,7 @@ var sevenZipConverter = &converter{
 		if is3DS(it.path) {
 			return z3dsName(it.path, it.kind)
 		}
-		return strings.TrimSuffix(filepath.Base(it.path), filepath.Ext(it.path)) + archiveExt()
+		return discStem(it.path) + archiveExt()
 	},
 	run: func(ctx context.Context, u *ui, it *convItem, out string, verify bool,
 		progress func(bool, int64, int64)) (int64, int64, error) {
@@ -212,6 +215,8 @@ var sevenZipConverter = &converter{
 		if err != nil {
 			return 0, 0, err
 		}
+		sources := fileParts(it.path)
+		inSize := filesSize(sources)
 		// Written as .part and named once complete (and checked), so an
 		// interrupted run leaves no archive that looks done.
 		part := out + ".part"
@@ -258,9 +263,9 @@ var sevenZipConverter = &converter{
 		}
 		if del {
 			// A failure here keeps the archive: it is complete and verified.
-			u.removeOriginals(out, "sz.delete_error", it.path)
+			u.removeOriginals(out, "sz.delete_error", sources...)
 		}
-		return st.Size(), outSize, nil
+		return inSize, outSize, nil
 	},
 	extra: func(u *ui, parent *TFrameWidget) []Widget {
 		rename := parent.TButton(Txt(T("btn.rename")), Command(func() {
@@ -475,7 +480,7 @@ func updateFormatBox(t *convTab, busy bool) {
 }
 
 // writeSevenZip writes the archive for one file: the file itself, or the
-// files inside a ZIP. The input is closed when it returns, so that it can
+// files inside a ZIP or RAR. The input is closed when it returns, so that it can
 // be removed afterwards.
 func writeSevenZip(ctx context.Context, u *ui, path string, st os.FileInfo, out string,
 	progress func(bool, int64, int64)) (sevenzip.Result, error) {
@@ -496,6 +501,15 @@ func writeSevenZip(ctx context.Context, u *ui, path string, st os.FileInfo, out 
 			zipCRCs = append(zipCRCs, f.CRC32)
 		}
 		u.logf("sz.zip_files", len(files))
+	}
+	if isRAR(path) {
+		r, files, err := rarSources(path)
+		if err != nil {
+			return sevenzip.Result{}, err
+		}
+		defer r.Close()
+		srcs = files
+		u.logf("sz.rar_files", len(files))
 	}
 	res, err := sevenzip.Write(ctx, out, srcs, func(done, total int64) { progress(false, done, total) })
 	if err != nil {
@@ -572,11 +586,11 @@ func hasNDS(entries []sevenzip.Entry) bool {
 }
 
 // ndsIconIn7z reads the banner icon of the first Nintendo DS ROM in a 7z
-// archive, decompressing only up to the icon, or returns nil.
+// or RAR, decompressing only up to the icon, or returns nil.
 func ndsIconIn7z(path string) []byte {
 	var icon gameart.NDSIcon
 	used := false
-	sevenzip.Extract(context.Background(), path, func(name string, size int64) io.Writer {
+	extractArchive(context.Background(), path, func(name string, size int64) io.Writer {
 		if used || !strings.EqualFold(filepath.Ext(name), ".nds") {
 			return nil
 		}
@@ -602,7 +616,7 @@ func platformOf(names []string) string {
 }
 
 // describeROM tells what a file of the ROMs tab is and whether it can be
-// compressed: a ROM or a ZIP can, a 7z is listed to be renamed and checked.
+// compressed: a ROM, a ZIP or a RAR can, a 7z is listed to be renamed and checked.
 func describeROM(it *convItem) {
 	it.ok = false
 	st, err := os.Stat(it.path)
@@ -612,16 +626,26 @@ func describeROM(it *convItem) {
 	}
 	size := humanSize(st.Size())
 	ext := extOf(it.path)
-	if ext == ".7z" {
-		// Listed to be renamed; with ZIP chosen, also to become a ZIP.
+	if ext == ".7z" || ext == ".rar" {
+		// A 7z is listed to be renamed; with ZIP chosen, also to become a ZIP.
 		it.infoOnly = true
-		it.platform = "7z"
-		entries, err := sevenzip.List(it.path)
+		it.platform = map[bool]string{true: "RAR", false: "7z"}[ext == ".rar"]
+		row := "sz.row_7z"
+		if ext == ".rar" {
+			row, size = "sz.row_rar", humanSize(filesSize(fileParts(it.path)))
+		}
+		entries, err := listArchive(it.path)
 		if err != nil {
 			it.detail = lazyf("%s · %v", size, err)
 			return
 		}
-		if romZip() {
+		if ext == ".rar" {
+			it.size = 0
+			for _, e := range entries {
+				it.size += e.Size
+			}
+		}
+		if romZip() || ext == ".rar" {
 			it.ok, it.infoOnly = true, false
 		}
 		var names []string
@@ -633,7 +657,7 @@ func describeROM(it *convItem) {
 		n := len(names)
 		it.files = n
 		it.platform = cmp.Or(platformOf(names), it.platform)
-		it.detail = msg("sz.row_7z", n, size)
+		it.detail = msg(row, n, size)
 		if hasNDS(entries) {
 			it.later = func() func() {
 				icon := ndsIconIn7z(it.path)

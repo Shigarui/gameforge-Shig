@@ -135,7 +135,7 @@ func (u *ui) downloadNoIntro(systems []string, then func()) {
 }
 
 // romFile is a file of the ROMs tab as far as renaming goes: a ROM, or a
-// ZIP or 7z archive with the ROM inside.
+// ZIP, 7z or RAR archive with the ROM inside.
 type romFile struct {
 	item    *convItem
 	inner   string // name of the ROM inside the archive; "" for a loose ROM
@@ -160,7 +160,7 @@ func (r romFile) ext() string {
 func (r romFile) open() func() (io.ReadCloser, error) {
 	path := r.item.path
 	switch strings.ToLower(filepath.Ext(path)) {
-	case ".7z":
+	case ".7z", ".rar":
 		if r.inner == "" {
 			return nil
 		}
@@ -172,7 +172,7 @@ func (r romFile) open() func() (io.ReadCloser, error) {
 						pw.CloseWithError(fmt.Errorf("internal error: %v", p))
 					}
 				}()
-				_, err := sevenzip.Extract(context.Background(), path, func(name string, size int64) io.Writer {
+				_, err := extractArchive(context.Background(), path, func(name string, size int64) io.Writer {
 					if name == r.inner {
 						return pw
 					}
@@ -236,8 +236,8 @@ func scanRom(it *convItem) romFile {
 			f := files[0]
 			r.inner, r.size, r.crc, r.haveCRC = f.Name, int64(f.UncompressedSize64), f.CRC32, true
 		}
-	case ".7z":
-		entries, err := sevenzip.List(it.path)
+	case ".7z", ".rar":
+		entries, err := listArchive(it.path)
 		if err != nil {
 			r.err = err
 			return r
@@ -251,7 +251,9 @@ func scanRom(it *convItem) romFile {
 		r.files = len(files)
 		if len(files) == 1 {
 			e := files[0]
-			r.inner, r.size, r.crc, r.haveCRC = e.Name, e.Size, e.CRC, true
+			r.inner, r.size = e.Name, e.Size
+			// A RAR is unpacked for its CRC, like a loose ROM is read.
+			r.crc, r.haveCRC = e.CRC, !isRAR(it.path)
 		}
 	default:
 		st, err := os.Stat(it.path)
@@ -364,6 +366,9 @@ func (t *convTab) planRomRenames(u *ui, roms []romFile) {
 // romName returns the new file name of a ROM or archive, or why it keeps
 // its name.
 func romName(ctx context.Context, u *ui, db *nointro.DB, r romFile) (string, fmt.Stringer) {
+	if n := len(fileParts(r.item.path)); n > 1 {
+		return "", i18n.M("rrename.skip_parts", filepath.Base(r.item.path), n)
+	}
 	m, skip := romGame(ctx, u, db, &r)
 	if m.Name == "" {
 		return "", skip

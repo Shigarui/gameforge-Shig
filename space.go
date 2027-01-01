@@ -25,7 +25,7 @@ func (it *convItem) inputSize() int64 {
 
 // outputNeed is at most how much converting an item writes. A compressed
 // file is seldom larger than its input; an extracted one is its full size;
-// a disc in a ZIP or 7z is first unpacked next to the output.
+// a disc in a ZIP, 7z or RAR is first unpacked next to the output.
 func outputNeed(it *convItem, extract bool) int64 {
 	if extract && it.unpacked > 0 {
 		return it.unpacked

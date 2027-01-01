@@ -44,7 +44,7 @@ func (z *zipFile) Write(p []byte) (int, error) {
 }
 
 // writeZip writes the ZIP archive for one file: the file itself, or the
-// files inside a 7z, with their names and dates. It returns what it wrote,
+// files inside a 7z or RAR, with their names and dates. It returns what it wrote,
 // to check the archive against.
 func writeZip(ctx context.Context, u *ui, path string, st os.FileInfo, out string,
 	progress func(bool, int64, int64)) ([]sevenzip.Entry, error) {
@@ -73,8 +73,8 @@ func writeZip(ctx context.Context, u *ui, path string, st os.FileInfo, out strin
 		return z, nil
 	}
 
-	if extOf(path) == ".7z" {
-		list, err := sevenzip.List(path)
+	if extOf(path) == ".7z" || isRAR(path) {
+		list, err := listArchive(path)
 		if err != nil {
 			return nil, err
 		}
@@ -91,7 +91,7 @@ func writeZip(ctx context.Context, u *ui, path string, st os.FileInfo, out strin
 			}
 			return st.ModTime()
 		}
-		got, err := sevenzip.Extract(ctx, path, func(name string, size int64) io.Writer {
+		got, err := extractArchive(ctx, path, func(name string, size int64) io.Writer {
 			z, err := add(name, mod(name))
 			if err != nil {
 				addErr = err
@@ -106,7 +106,7 @@ func writeZip(ctx context.Context, u *ui, path string, st os.FileInfo, out strin
 		if err != nil {
 			return nil, err
 		}
-		// Empty files have no data in a 7z, so Extract does not ask for them.
+		// Empty files have no data in a 7z or RAR, so Extract does not ask for them.
 		for _, e := range got {
 			if !e.Dir && e.Size == 0 && !streamed[e.Name] {
 				if _, err := add(e.Name, mod(e.Name)); err != nil {
@@ -114,17 +114,17 @@ func writeZip(ctx context.Context, u *ui, path string, st os.FileInfo, out strin
 				}
 			}
 		}
-		// The 7z reader checks its own CRCs; this also covers the copy.
+		// The reader checks the archive's own CRCs; this also covers the copy.
 		crcs := map[string]uint32{}
 		for _, e := range got {
 			crcs[e.Name] = e.CRC
 		}
 		for _, z := range files {
 			if z.n > 0 && z.crc.Sum32() != crcs[z.name] {
-				return nil, fmt.Errorf("%s: CRC differs from the 7z's", z.name)
+				return nil, fmt.Errorf("%s: CRC differs from the archive's", z.name)
 			}
 		}
-		u.logf("sz.zip_from_7z", len(files))
+		u.logf(map[bool]string{true: "sz.rar_files", false: "sz.zip_from_7z"}[isRAR(path)], len(files))
 	} else {
 		total = st.Size()
 		z, err := add(filepath.Base(path), st.ModTime())

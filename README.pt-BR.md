@@ -10,14 +10,14 @@
 
 ![A aba Nintendo Switch](docs/images/pt-BR/switch.png)
 
-Versão atual: **2.28.1**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
+Versão atual: **2.29.0**. [Download](#download) · [Guia completo](docs/GUIDE.pt-BR.md) · [Novidades](CHANGELOG.md)
 
 ## Por que o Romsmith
 
 - **Renomeia sem descompactar.** Arquivos CHD, RVZ, CSO/ZSO, XISO e WBFS recebem o nome Redump, achado pelo código gravado no disco; arquivos ZIP e 7z recebem o nome No-Intro pelo checksum do cabeçalho do arquivo compactado. Nada é extraído, também nos CHDs feitos pelo `chdman`.
 - **Os saves acompanham os jogos.** Quando um jogo é renomeado, os saves, save states e miniaturas dele no RetroArch são renomeados junto, e as playlists `.m3u` são atualizadas.
 - **Verifica o RetroAchievements dentro de arquivos CHD, ZIP e 7z**, então dá para comprimir primeiro e verificar depois. Quando só outra versão do jogo tem conquistas, um clique mostra qual.
-- **Converte direto de ZIP e 7z** para CHD, e imagens WBFS de Wii direto para RVZ, sem arquivos temporários para limpar à mão.
+- **Converte direto de ZIP, 7z e RAR** para CHD ou RVZ, e imagens WBFS de Wii direto para RVZ, sem arquivos temporários para limpar à mão.
 - **Não precisa de outras ferramentas**: nada de chdman, DolphinTool ou 7-Zip. Os CHDs são comprimidos quase tão rápido quanto no `chdman` e extraídos de 2 a 3 vezes mais rápido, e o app roda nativo no Linux.
 - **Cuidado com os seus arquivos**: cada resultado é relido depois de gravado, a renomeação mostra as mudanças antes e nunca sobrescreve um arquivo, e o espaço livre é conferido antes de converter.
 
@@ -39,7 +39,7 @@ Precisa do seu próprio `prod.keys` na pasta `keys`.
 
 Para PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox e outros:
 
-- **Converte** CUE/BIN, GDI e ISO para **CHD**, também a partir de `.bin.ecm`, `.nrg` do Nero, `.cdi` do DiscJuggler e arquivos ZIP ou 7z, sem descompactar à mão; ISOs para **CSO/ZSO**, discos de GameCube e Wii (também `.wbfs` de Wii) para **RVZ** e discos de Xbox para **XISO**. **Extrair** transforma os CHDs de volta em CUE/BIN, GDI ou ISO.
+- **Converte** CUE/BIN, GDI e ISO para **CHD**, também a partir de `.bin.ecm`, `.nrg` do Nero, `.cdi` do DiscJuggler e arquivos ZIP, 7z ou RAR, sem descompactar à mão; ISOs para **CSO/ZSO**, discos de GameCube e Wii (também `.wbfs` de Wii) para **RVZ** e discos de Xbox para **XISO**. **Extrair** transforma os CHDs de volta em CUE/BIN, GDI ou ISO.
 - **Mostra o que é cada disco**: código do produto, região, versão e o ícone ou a etiqueta do disco.
 - **Renomeia** os discos com os nomes do **Redump**.
 - **Verifica no RetroAchievements** se a sua versão de cada jogo tem achievements.
@@ -49,7 +49,7 @@ Para PS1, PS2, PSP, Saturn, Sega CD, Dreamcast, GameCube, Wii, Xbox e outros:
 
 ![A aba ROMs](docs/images/pt-BR/roms.png)
 
-- **Comprime** ROMs em **7z** ou **ZIP** (para emuladores que travam com 7z), um arquivo por jogo; recomprime ZIPs de arcade em 7z e transforma arquivos 7z em ZIP. Jogos de Nintendo 3DS viram **Z3DS** (`.zcci`), que o Azahar roda direto.
+- **Comprime** ROMs em **7z** ou **ZIP** (para emuladores que travam com 7z), um arquivo por jogo; recomprime ZIPs de arcade em 7z e transforma arquivos 7z em ZIP e arquivos RAR em qualquer um dos dois. Jogos de Nintendo 3DS viram **Z3DS** (`.zcci`), que o Azahar roda direto.
 - **Renomeia** ROMs com os nomes do **No-Intro**, encontra **duplicados** e mantém **uma versão de cada jogo** (1G1R) pela sua ordem de regiões.
 - **Relatório da coleção**: uma página HTML com os jogos das suas pastas de console, com campo de pesquisa e filtros, que mostra quais jogos você tem em mais de um console, inclusive sets de arcade.
 - **Verifica sets de arcade** para o FBNeo, os cores de MAME do RetroArch e o Flycast (NAOMI, Atomiswave), e diferencia as versões AES e MVS dos jogos de Neo Geo.

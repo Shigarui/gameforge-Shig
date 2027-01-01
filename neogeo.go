@@ -61,7 +61,7 @@ const (
 	neoMarkAES          // home versions of games that have an arcade version
 )
 
-// checkNeo checks the checked .neo files (loose or in a ZIP or 7z) against
+// checkNeo checks the checked .neo files (loose or in a ZIP, 7z or RAR) against
 // libretro's Neo Geo list, downloading it first if the user agrees, then
 // checks the versions mark asks for.
 func (t *convTab) checkNeo(u *ui, mark neoMark) {
@@ -70,7 +70,7 @@ func (t *convTab) checkNeo(u *ui, mark neoMark) {
 	}
 	var items []*convItem
 	for _, it := range t.items {
-		if markable(it) && hasExt(it.path, []string{".neo", ".zip", ".7z"}) {
+		if markable(it) && hasExt(it.path, []string{".neo", ".zip", ".7z", ".rar"}) {
 			items = append(items, it)
 		}
 	}

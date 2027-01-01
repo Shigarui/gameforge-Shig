@@ -15,29 +15,32 @@ import (
 	"romsmith/internal/chd"
 	"romsmith/internal/discinfo"
 	"romsmith/internal/i18n"
-	"romsmith/internal/sevenzip"
+	"romsmith/internal/rar"
 	"romsmith/internal/xiso"
 )
 
 // The Discs tab also reads disc images that need no unpacking by hand:
 // raw images compressed with ECM (game.bin.ecm, with or without a CUE
-// sheet), Nero's NRG and DiscJuggler's CDI images, and ZIP and 7z files
-// holding a disc image, which are unpacked into a temporary folder for the
+// sheet), Nero's NRG and DiscJuggler's CDI images, and ZIP, 7z and RAR
+// files holding a disc image, which are unpacked into a temporary folder for the
 // conversion and removed afterwards.
 
 // discImageExts are the extensions of the disc images looked for inside a
-// ZIP or 7z, in order of preference: a CUE or GDI sheet first, since it
+// ZIP, 7z or RAR, in order of preference: a CUE or GDI sheet first, since it
 // names the other files.
-var discImageExts = []string{".cue", ".gdi", ".cdi", ".nrg", ".iso", ".ecm"}
+var discImageExts = []string{".cue", ".gdi", ".cdi", ".nrg", ".iso", ".gcm", ".ecm"}
 
 // isCDImage reports whether a file is read through its tracks: a CUE
 // sheet, a GDI file, an NRG or CDI image, or an ECM file.
 func isCDImage(p string) bool { return hasExt(p, chd.ImageExts) }
 
 // discStem is a disc image's name without its extension (and without the
-// .ecm of game.bin.ecm).
+// .ecm of game.bin.ecm, or the .part1 of game.part1.rar).
 func discStem(p string) string {
 	name := filepath.Base(p)
+	if isRAR(name) {
+		return rar.Stem(name)
+	}
 	if hasExt(name, []string{".ecm"}) {
 		name = strings.TrimSuffix(name, filepath.Ext(name))
 	}
@@ -58,13 +61,13 @@ func ecmListed(p string) bool {
 	return true
 }
 
-// archiveEntry is a file inside a ZIP or 7z.
+// archiveEntry is a file inside a ZIP, 7z or RAR.
 type archiveEntry struct {
 	name string
 	size int64
 }
 
-// archiveEntries lists the files of a ZIP or 7z.
+// archiveEntries lists the files of a ZIP, 7z or RAR.
 func archiveEntries(p string) ([]archiveEntry, error) {
 	var out []archiveEntry
 	if hasExt(p, []string{".zip"}) {
@@ -78,7 +81,7 @@ func archiveEntries(p string) ([]archiveEntry, error) {
 		}
 		return out, nil
 	}
-	entries, err := sevenzip.List(p)
+	entries, err := listArchive(p)
 	if err != nil {
 		return nil, err
 	}
@@ -90,7 +93,7 @@ func archiveEntries(p string) ([]archiveEntry, error) {
 	return out, nil
 }
 
-// archiveDisc finds the disc image inside a ZIP or 7z: its name, the
+// archiveDisc finds the disc image inside a ZIP, 7z or RAR: its name, the
 // number of files and their total size. It returns "" if there is none.
 func archiveDisc(p string) (string, int, int64) {
 	entries, err := archiveEntries(p)
@@ -120,7 +123,7 @@ func discImageIn(names []string) string {
 	return ""
 }
 
-// findArchiveConsole shows the console of the disc image in a ZIP or 7z,
+// findArchiveConsole shows the console of the disc image in a ZIP, 7z or RAR,
 // read in the background the first time, as the archive has to be
 // decompressed up to the disc's data.
 func findArchiveConsole(it *convItem) {
@@ -174,11 +177,11 @@ func (p *consoleProbe) end() {
 	p.buf, p.next = p.buf[:0], 4<<20
 }
 
-// archiveConsole reads the console of the disc image in a ZIP or 7z from
+// archiveConsole reads the console of the disc image in a ZIP, 7z or RAR from
 // the start of its image files, or returns "".
 func archiveConsole(path string) string {
 	p := &consoleProbe{next: 4 << 20}
-	image := func(name string) bool { return hasExt(name, []string{".bin", ".img", ".iso"}) }
+	image := func(name string) bool { return hasExt(name, []string{".bin", ".img", ".iso", ".gcm"}) }
 	if hasExt(path, []string{".zip"}) {
 		zr, files, err := openZip(path)
 		if err != nil {
@@ -205,7 +208,7 @@ func archiveConsole(path string) string {
 	// Cancelled if other files of the archive come first and are large.
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
-	sevenzip.Extract(ctx, path, func(name string, _ int64) io.Writer {
+	extractArchive(ctx, path, func(name string, _ int64) io.Writer {
 		p.end()
 		if p.console != "" {
 			cancel()
@@ -223,7 +226,7 @@ func archiveConsole(path string) string {
 	return p.console
 }
 
-// describeDiscArchive tells what disc image a ZIP or 7z holds.
+// describeDiscArchive tells what disc image a ZIP, 7z or RAR holds.
 func describeDiscArchive(it *convItem) {
 	inner, n, size := archiveDisc(it.path)
 	if inner == "" {
@@ -231,26 +234,52 @@ func describeDiscArchive(it *convItem) {
 		return
 	}
 	it.ok, it.kind, it.size = true, "archive", size
-	it.platform = map[bool]string{true: "ZIP", false: "7z"}[hasExt(it.path, []string{".zip"})]
+	it.platform = map[string]string{".zip": "ZIP", ".7z": "7z", ".rar": "RAR"}[extOf(it.path)]
 	findArchiveConsole(it)
-	target := "CHD"
-	if hasExt(inner, []string{".iso"}) && isoTarget != "" {
-		target = strings.ToUpper(isoTarget)
+	if read := it.later; it.disc == "" && read != nil {
+		// What the disc becomes depends on its console: tell it again then.
+		it.later = func() func() {
+			apply := read()
+			if apply == nil {
+				return nil
+			}
+			return func() {
+				apply()
+				describeDisc(it)
+			}
+		}
 	}
-	it.detail = msg("chd.row_archive", path.Base(inner), n-1, humanSize(size), target)
+	if it.disc == discinfo.Wii && wiiKeys == nil {
+		it.ok, it.detail = false, msg("rvz.need_key")
+		return
+	}
+	it.detail = msg("chd.row_archive", path.Base(inner), n-1, humanSize(size), strings.ToUpper(archiveTarget(inner, it.disc)))
 }
 
-// archiveOutName is the name of what a ZIP or 7z of a disc becomes.
+// archiveTarget is the format, as an extension without the dot, that the
+// disc image inner of an archive becomes, given its console ("" if unknown).
+func archiveTarget(inner, console string) string {
+	switch {
+	case console == discinfo.GameCube || console == discinfo.Wii:
+		return "rvz"
+	case hasExt(inner, []string{".iso"}) && isoTarget != "":
+		return isoTarget
+	}
+	return "chd"
+}
+
+// archiveOutName is the name of what an archive of a disc becomes. The
+// console is read here if the list has not told it yet.
 func archiveOutName(it *convItem) string {
 	inner, _, _ := archiveDisc(it.path)
-	ext := ".chd"
-	if hasExt(inner, []string{".iso"}) && isoTarget != "" {
-		ext = "." + isoTarget
+	console := it.disc
+	if console == "" && hasExt(inner, []string{".iso", ".gcm"}) {
+		console = archiveConsole(it.path)
 	}
-	return discStem(it.path) + ext
+	return discStem(it.path) + "." + archiveTarget(inner, console)
 }
 
-// unpackPrefix starts the name of the folder a ZIP or 7z is unpacked into.
+// unpackPrefix starts the name of the folder a ZIP, 7z or RAR is unpacked into.
 // It holds no app name, so it outlives a rename.
 const unpackPrefix = ".disc-unpack-"
 
@@ -271,7 +300,7 @@ func removeStaleTemp(dir string) {
 	}
 }
 
-// convertDiscArchive unpacks a ZIP or 7z into a temporary folder next to
+// convertDiscArchive unpacks a ZIP, 7z or RAR into a temporary folder next to
 // the output, converts the disc image inside, and removes the folder.
 func convertDiscArchive(ctx context.Context, u *ui, it *convItem, out string, verify bool,
 	progress func(bool, int64, int64)) (int64, int64, error) {
@@ -299,24 +328,20 @@ func convertDiscArchive(ctx context.Context, u *ui, it *convItem, out string, ve
 	sub := &convItem{path: img}
 	describeDisc(sub)
 	switch {
-	case sub.kind == "xiso" || sub.kind == "rvz" || sub.platform == discinfo.PS3 || xiso.IsXbox(img):
+	case sub.ok && (sub.kind == "rvz") != hasExt(out, []string{".rvz"}),
+		sub.kind == "xiso", sub.platform == discinfo.PS3, xiso.IsXbox(img):
 		return 0, 0, i18n.Errorf("chd.archive_other", path.Base(inner))
 	case !sub.ok:
 		return 0, 0, fmt.Errorf("%s: %s", path.Base(inner), stringOf(sub.detail))
 	}
-	st, _ := os.Stat(it.path)
 	_, outSize, err := convertDisc(ctx, u, sub, out, verify, progress)
 	if err != nil {
 		return 0, 0, err
 	}
-	var in int64
-	if st != nil {
-		in = st.Size()
-	}
-	return in, outSize, nil
+	return filesSize(fileParts(it.path)), outSize, nil
 }
 
-// unpackArchive writes the files of a ZIP or 7z into dir. Names that
+// unpackArchive writes the files of a ZIP, 7z or RAR into dir. Names that
 // would leave dir are refused.
 func unpackArchive(ctx context.Context, p, dir string, progress func(done, total int64)) error {
 	target := func(name string) (string, error) {
@@ -356,7 +381,7 @@ func unpackArchive(ctx context.Context, p, dir string, progress func(done, total
 		}
 	}()
 	var werr error
-	_, err := sevenzip.Extract(ctx, p, func(name string, size int64) io.Writer {
+	_, err := extractArchive(ctx, p, func(name string, size int64) io.Writer {
 		dst, err := target(name)
 		if err == nil {
 			var f *os.File

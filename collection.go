@@ -16,6 +16,7 @@ import (
 	"romsmith/internal/arcade"
 	"romsmith/internal/i18n"
 	"romsmith/internal/nointro"
+	"romsmith/internal/rar"
 )
 
 // collectionRow is a game in one console folder of the collection.
@@ -28,17 +29,20 @@ type collectionRow struct {
 }
 
 // isCollectionGame tells the files of a console folder that are games: the
-// formats the app reads (cartridge ROMs, disc images, Switch files, ZIP
-// and 7z), not the saves, caches and settings that emulators keep there.
+// formats the app reads (cartridge ROMs, disc images, Switch files, ZIP,
+// 7z and RAR), not the saves, caches and settings that emulators keep there.
 // A .bin is also an emulator's file name (fst.bin, banner.bin), so only one
 // named with No-Intro or Redump flags counts.
 func isCollectionGame(name string) bool {
 	ext := extOf(name)
+	if rar.LaterPart(name) {
+		return false // counted with the first part
+	}
 	if ext == ".bin" {
 		return strings.Contains(name, "(")
 	}
 	return nointro.SystemOf(ext) != "" || slices.Contains(discImageExts, ext) || slices.Contains(gameExts, ext) ||
-		slices.Contains([]string{".chd", ".rvz", ".wbfs", ".gcm", ".cso", ".zso", ".pbp", ".zip", ".7z"}, ext)
+		slices.Contains([]string{".chd", ".rvz", ".wbfs", ".gcm", ".cso", ".zso", ".pbp", ".zip", ".7z", ".rar"}, ext)
 }
 
 // titleKey is what tells two releases of a game apart from other games:

@@ -11,6 +11,7 @@ The user writes in Brazilian Portuguese; answer in Portuguese. Code, comments, c
 - Tests: `go vet ./... && go test ./...`; `.github/workflows/test.yml` runs them on Linux, Windows and macOS for every push to `main` and every pull request. Optional tests run when an environment variable is set:
   - `SEVENZIP` points to `7z.exe` (7-Zip compatibility);
   - `CHDMAN` points to `chdman`;
+  - `UNRAR` points to `unrar` (RAR test archives);
   - `APP_GUI_TESTS=1` runs `TestGUI`, which opens the real window for a moment (needs a desktop session);
   - `REDUMP_DATS` and `NOINTRO_DATS` point to folders of real `.dat` files.
 - Tk's dialog patches (Tcl run through `eval.Eval`) cannot be tested with `go test`: only the main package may initialize the eval extension. To check them, use a temporary file with `//go:build probe` holding an `init()` in package main, build with `-tags probe`, and delete the file afterwards.

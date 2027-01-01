@@ -158,7 +158,11 @@ import (
 // NSP on Cancel; background jobs share one function (runJob). It also asks
 // before closing during a job, sends discs dropped on the ROMs tab to Discs,
 // and keeps the lists that were downloaded when another one fails.
-const appVersion = "2.28.1"
+// 2.29.0 reads RAR archives, also in several parts, in the Discs and ROMs
+// tabs (through nwaples/rardecode), and makes RVZs from the GameCube and Wii
+// images inside ZIP, 7z and RAR files, which were refused before. prod.keys
+// moved below the list of the Switch tab, like the Wii common key.
+const appVersion = "2.29.0"
 
 // repoURL is the project's page, with the source code and the releases.
 const repoURL = brand.RepoURL
